@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HSK 2 Exam Trainer · New HSK Course 2</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#1f1d1a;--mut:#6f6a62;--line:#e6dfd4;--acc:#d9531e;--acc2:#fbe6db;--ok:#2f8a4c;--okb:#e2f3e7;--bad:#c23b2f;--badb:#f9e1de;--hz:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#17150f;--card:#221f19;--ink:#f1ece4;--mut:#a59e92;--line:#3a352c;--acc:#f07a44;--acc2:#3b2518;--ok:#5cc07c;--okb:#1d3424;--bad:#ef7468;--badb:#3e1f1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:980px;margin:auto}
+.top h1{font-size:17px;margin:0;font-weight:650}.top h1 span{font-family:var(--hz);color:var(--acc)}
+.top .sp{flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 12px 8px;max-width:980px;margin:auto;scrollbar-width:none}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:980px;margin:auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.hz{font-family:var(--hz)}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px;min-width:38px}
+.chip.on{background:var(--acc2);border-color:var(--acc);color:var(--acc);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.lesson{cursor:pointer}
+.lesson .num{font-size:12px;font-weight:700;color:var(--acc);letter-spacing:.05em}
+.lesson .t{font-size:19px;margin:2px 0}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+table{width:100%;border-collapse:collapse}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.w{font-family:var(--hz);font-size:19px;white-space:nowrap}
+.star{color:var(--acc);font-size:11px;vertical-align:super}
+.spk{border:none;background:none;cursor:pointer;font-size:16px;padding:0 4px;color:var(--acc)}
+.gp{border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:14px 0}
+.gp h3{margin:0 0 4px;font-size:16px}
+.struct{font-family:var(--hz);background:var(--acc2);color:var(--ink);padding:6px 10px;border-radius:8px;display:inline-block;margin:4px 0 6px;font-size:14px}
+.ex{margin:4px 0}.ex .hz{font-size:17px}
+/* flashcard */
+.fc{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;user-select:none}
+.fc .big{font-size:64px;line-height:1.15}
+.fc .py{font-size:22px;color:var(--acc);margin-top:6px}
+.fc .en{font-size:19px;margin-top:4px}
+.fc .pos{font-size:13px;color:var(--mut)}
+.rate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.rate .btn{padding:12px 4px;font-size:14px}
+/* quiz */
+.q{font-size:20px;margin:6px 0 14px}
+.q .hz{font-size:40px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px;text-align:left;cursor:pointer;font:inherit;font-size:16px}
+.opt.hzopt{font-family:var(--hz);font-size:22px;text-align:center}
+.opt.ok{background:var(--okb);border-color:var(--ok)}
+.opt.bad{background:var(--badb);border-color:var(--bad)}
+.fb{margin-top:12px;min-height:22px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--acc2);color:var(--acc);font-weight:600}
+/* sentence builder */
+.slot{min-height:56px;border:1.5px dashed var(--line);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tok{font-family:var(--hz);font-size:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+.tok.used{visibility:hidden}
+.stat{font-size:28px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpis .card{margin:0}
+select,input[type=range]{font:inherit}
+select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.hide{display:none!important}
+.back{cursor:pointer;color:var(--acc);font-size:14px;margin-bottom:8px;display:inline-block}
+.hud{display:flex;align-items:center;gap:8px}
+.lv{background:var(--acc);color:#fff;font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.xpbar{width:70px;height:7px;background:var(--line);border-radius:6px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#f2b134,var(--acc))}
+.streak{font-weight:700;font-size:14px;filter:grayscale(1);opacity:.6;white-space:nowrap}.streak.lit{filter:none;opacity:1}
+.ring{width:30px;height:30px}
+.combo{font-weight:800;color:#fff;background:linear-gradient(90deg,#f2b134,#e0115f);padding:2px 8px;border-radius:999px;font-size:13px;animation:pop .3s}
+@keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+#toasts{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+.toast{background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:12px;font-weight:600;animation:pop .3s;transition:opacity .4s,transform .4s;text-align:center}
+.toast.xp{background:var(--acc);color:#fff}.toast.big{padding:12px 20px;font-size:16px;background:var(--card);color:var(--ink);border:2px solid var(--acc);box-shadow:0 8px 30px rgba(0,0,0,.2)}.toast.bad{background:var(--bad);color:#fff}
+.toast.out{opacity:0;transform:translateY(-12px)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:16px;align-items:center}
+@media (max-width:600px){.hero{grid-template-columns:1fr}.xpbar{width:40px}.top h1{font-size:14px}}
+.wod{text-align:center;background:var(--acc2);border-radius:12px;padding:12px}
+.bar.big{height:12px;margin-top:10px}
+.quest{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.quest .bar{grid-column:1/-1;margin:0}.quest.done{opacity:.7}
+.path{display:flex;flex-wrap:wrap;gap:10px}
+.node{width:62px;height:62px;border-radius:50%;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit}
+.node b{font-size:18px}.node span{font-size:10px;color:#f2b134;letter-spacing:-1px}.node.s1{border-color:#f2b134}.node.s2{border-color:var(--acc)}.node.s3{border-color:var(--ok);background:var(--okb)}
+.game{text-align:center}.game h3{margin:6px 0}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mc{min-height:70px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer;font:inherit;padding:6px}.mc.hz{font-size:26px}
+.mc.sel{border-color:var(--acc);background:var(--acc2)}.mc.gone{visibility:hidden}
+.shake{animation:sh .35s;border-color:var(--bad)!important}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.radbig{font-size:44px;width:60px;text-align:center;color:var(--acc)}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:var(--card);filter:grayscale(1);opacity:.45}.badge.got{filter:none;opacity:1;border-color:#f2b134}.badge .bi{font-size:34px}
+.opt.ok{animation:pop .25s}
+/* sentences */
+.sent{display:inline-block;vertical-align:middle;max-width:100%}.sent .hz{font-size:20px}.spy{display:block;color:var(--acc);font-size:15px}
+@media (max-width:480px){td,th{padding:7px 3px}td{font-size:14px}td.w{font-size:17px}td .spk{padding:0 2px}}
+/* settings */
+@media (max-width:480px){.top{gap:5px;padding:10px 12px}.hud{gap:6px}.hud .xpbar{display:none}}
+.wform{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.wform label{display:block;font-size:13px;color:var(--mut)}
+.txt{font:inherit;font-size:16px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:3px}
+.wform select{width:100%;margin-top:3px;padding:9px 8px}
+.srow{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:none}
+.srow .hz{font-size:20px}
+.chip.rec{background:var(--bad);border-color:var(--bad);color:#fff}
+.chip.warn{border-color:var(--bad);color:var(--bad)}
+.dl{flex:none;text-decoration:none;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+@media (max-width:700px){.dl{padding:3px 7px}.dl span{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><h1><span>新HSK教程 2</span> Trainer</h1><div class="sp"></div><div class="hud" id="hud"></div>
+  <select id="rate" title="Voice speed"><option value="0.6">🐢</option><option value="0.8" selected>🔊</option><option value="1">🐇</option></select><button class="spk" id="gear" title="Settings: your own words and sounds" aria-label="Settings">⚙️</button><a class="dl hide" id="dl" href="index.html" download="hsk2-trainer.html" title="Download the whole trainer as one file to use offline" aria-label="Download for offline use">⬇<span> Download</span></a></div>
+ <nav id="nav"></nav>
+</header>
+<div id="toasts"></div><main>
+ <div class="card" id="filterCard"><div class="row" style="justify-content:space-between"><b class="sm">Lessons to study</b><span class="row"><button class="chip" id="selAll">All</button><button class="chip" id="selNone">None</button></span></div>
+  <div class="chips" id="lessonChips" style="margin-top:8px"></div></div>
+ <section id="view"></section>
+</main>
+
+<script>
+// New HSK Course 2 study data. Word list from the book's vocabulary index; meanings, explanations and example sentences written fresh.
+const LESSONS = [
+ {n:1, zh:"她请我们吃了北京烤鸭", py:"Tā qǐng wǒmen chīle Běijīng Kǎoyā", en:"She treated us to Peking Duck",
+  sum:"Bai Jiayue and Annie arrive in Beijing. Topics: being looked after by a host, saying thanks and sorry, introducing people, talking about travel plans and what has already happened.",
+  can:["Thank someone and apologise politely","Ask when, where or how something happened","Say who asked or let someone do something"]},
+ {n:2, zh:"还是打车去北大吧", py:"Háishi dǎchē qù Běidà ba", en:"Let's take a taxi to Peking University instead",
+  sum:"Getting around a big city: buses, taxis, stations, booking online, and how far places are. Making suggestions and talking about rough numbers.",
+  can:["Suggest a better option","Give approximate numbers","Describe things with a clause before 的"]},
+ {n:3, zh:"我想去西安旅游", py:"Wǒ xiǎng qù Xī'ān lǚyóu", en:"I want to visit Xi'an",
+  sum:"Planning a trip and daily routines. Saying whether an action is finished or done correctly, and doing something 'a little'.",
+  can:["Say an action is finished, understood or done wrong","Soften a request by doubling the verb","Ask why"]},
+ {n:4, zh:"你穿红色的很好看", py:"Nǐ chuān hóngsè de hěn hǎokàn", en:"You look pretty good in red",
+  sum:"Shopping for clothes at a mall: colours, trying things on, what suits you. Talking about past experiences and giving reasons.",
+  can:["Talk about things you have (never) done","Give cause and effect","Say 'the red one', 'mine' etc."]},
+ {n:5, zh:"第一次去中国朋友家", py:"Dì-yī cì qù Zhōngguó péngyou jiā", en:"Visiting a Chinese friend's home for the first time",
+  sum:"Visiting a family home: greeting grandparents, bringing a gift, coming in, going up and down stairs, waiting a while.",
+  can:["Describe movement towards or away from you","Say something is already late or a lot"]},
+ {n:6, zh:"小雪，生日快乐！", py:"Xiǎoxuě, shēngrì kuàilè!", en:"Happy birthday, Xiaoxue!",
+  sum:"A birthday celebration: cake, food, presents, drawing. Describing things vividly and how someone does something.",
+  can:["Use doubled adjectives","List things with 什么的","Describe how an action is done with 地"]},
+ {n:7, zh:"他篮球打得很好", py:"Tā lánqiú dǎ de hěn hǎo", en:"He plays basketball very well",
+  sum:"Sports and hobbies: basketball, football, swimming, running. Saying how well someone does something and 'as soon as'.",
+  can:["Comment on how well something is done","Say one thing happens right after another"]},
+ {n:8, zh:"虽然你忘了，但是我记得", py:"Suīrán nǐ wàng le, dànshì wǒ jìde", en:"Even though you forgot, I remembered",
+  sum:"A couple's anniversary dinner, gifts, films. Comparing two things and contrasting ideas.",
+  can:["Compare with 比 and 没有","Say 'although ... but ...'"]},
+ {n:9, zh:"我去买杯奶茶", py:"Wǒ qù mǎi bēi nǎichá", en:"I'm going to buy a cup of bubble tea",
+  sum:"The neighbourhood: shops, distance, walking, how long things take. Comparing with exact differences.",
+  can:["Say how far A is from B","Say how long an action lasted","Give the size of a difference"]},
+ {n:10, zh:"就要考试了", py:"Jiù yào kǎoshì le", en:"The exam is coming",
+  sum:"School life before exams: notebooks, pens, questions, mistakes, new term. Asking either/or questions and saying something is about to happen.",
+  can:["Ask 'A or B?'","Say something is about to happen","Use subject + (subject + predicate) sentences"]},
+ {n:11, zh:"我最喜欢吃中国菜", py:"Wǒ zuì xǐhuan chī Zhōngguó cài", en:"I like Chinese food the most",
+  sum:"Food and health: feeling sick, headaches, the pharmacy, medicine. Describing ongoing states and the way something is done.",
+  can:["Describe a continuing state with 着","Say 'the most'"]},
+ {n:12, zh:"这里比北京冷多了", py:"Zhèlǐ bǐ Běijīng lěng duō le", en:"It's much colder here than in Beijing",
+  sum:"Weather and the city: sunny, cloudy, snowing, subway, buildings, childhood memories. Big and small differences in comparisons.",
+  can:["Talk about weather","Say something is much more / even more than something else"]},
+ {n:13, zh:"我们爱上中文课", py:"Wǒmen ài shàng Zhōngwén kè", en:"We love attending Chinese class",
+  sum:"Chinese class and teaching: classmates, going online, hopes, telling and teaching. Saying two things are the same or reach a level.",
+  can:["Use verbs with two objects","Say A is the same as B","Ask if A is as ... as B"]},
+ {n:14, zh:"一个人过年多没意思啊", py:"Yí ge rén guònián duō méi yìsi a", en:"It's boring to celebrate the Spring Festival alone",
+  sum:"Spring Festival: going home, wrapping dumplings, families, describing people. Saying what exists somewhere and exclaiming 'how ...!'",
+  can:["Say what is somewhere or appears","Exclaim with 多","Use compound direction complements"]},
+ {n:15, zh:"我想再去一次中国", py:"Wǒ xiǎng zài qù yí cì Zhōngguó", en:"I want to go to China again",
+  sum:"Travel abroad: airports, plane tickets, the Summer Palace, high school memories. Saying how many times something happens and reaching an amount.",
+  can:["Say how many times you did something","Put the object in the right place with 次","Say something reaches an amount"]}
+];
+
+// [hanzi, pinyin, part of speech, English, lessons, beyond-syllabus flag]
+const VOCAB_RAW = [
+["帮忙","bāngmáng","v.","help, do a favour",[1]],
+["不好意思","bù hǎoyìsi","phr.","sorry; feel embarrassed",[1]],
+["次","cì","m.","time(s), occurrence",[1]],
+["懂","dǒng","v.","understand",[1]],
+["给","gěi","prep.","for, to (someone)",[1]],
+["接","jiē","v.","pick up, meet (someone)",[1],1],
+["介绍","jièshào","v.","introduce",[1]],
+["就","jiù","adv.","right away; just; then",[1]],
+["那","nà","conj.","then, in that case",[1]],
+["让","ràng","v.","let, ask, make (someone do)",[1]],
+["旅游","lǚyóu","v.","travel, tour",[1]],
+["已经","yǐjīng","adv.","already",[1]],
+["意思","yìsi","n.","meaning",[1]],
+["有时","yǒushí","adv.","sometimes",[1]],
+["北京烤鸭","Běijīng Kǎoyā","prop.","Peking Duck",[1]],
+["啊","a","part.","(softens or exclaims at end of sentence)",[2]],
+["别","bié","adv.","don't",[2]],
+["车站","chēzhàn","n.","station, stop",[2]],
+["打车","dǎchē","v.","take a taxi",[2]],
+["但","dàn","conj.","but",[2]],
+["公交车","gōngjiāochē","n.","bus",[2]],
+["过来","guòlái","v.","come over (here)",[2]],
+["还是","háishi","adv./conj.","had better; or (in questions)",[2,10]],
+["间","jiān","m.","(for rooms)",[2]],
+["教室","jiàoshì","n.","classroom",[2]],
+["名","míng","m.","(for people, e.g. students)",[2]],
+["票","piào","n.","ticket",[2]],
+["外国","wàiguó","n.","foreign country",[2]],
+["万","wàn","num.","ten thousand",[2]],
+["网上","wǎngshang","n.","online",[2]],
+["远","yuǎn","adj.","far",[2]],
+["北京大学","Běijīng Dàxué","prop.","Peking University",[2]],
+["不错","búcuò","adj.","not bad, pretty good",[3]],
+["出去","chūqù","v.","go out",[3]],
+["回来","huílái","v.","come back",[3]],
+["回去","huíqù","v.","go back",[3]],
+["累","lèi","adj.","tired",[3]],
+["每","měi","pron.","every, each",[3]],
+["拿","ná","v.","take, hold, carry",[3]],
+["手","shǒu","n.","hand",[3]],
+["送","sòng","v.","give (as a gift); see off; deliver",[3]],
+["完","wán","v.","finish",[3]],
+["为什么","wèi shénme","pron.","why",[3]],
+["洗","xǐ","v.","wash",[3]],
+["一起","yìqǐ","adv.","together",[3]],
+["这么","zhème","pron.","so, this (much / way)",[3]],
+["自己","zìjǐ","pron.","oneself",[3]],
+["白色","báisè","n.","white",[4]],
+["黑色","hēisè","n.","black",[4]],
+["红色","hóngsè","n.","red",[4]],
+["绿色","lǜsè","n.","green",[4]],
+["颜色","yánsè","n.","colour",[4]],
+["更","gèng","adv.","even more, more",[4],1],
+["过去","guòqù","v.","go over (there); pass by",[4]],
+["过","guo","part.","(marks past experience)",[4]],
+["进去","jìnqù","v.","go in",[4]],
+["裤子","kùzi","n.","trousers, pants",[4]],
+["商场","shāngchǎng","n.","shopping mall",[4]],
+["试","shì","v.","try (on)",[4],1],
+["书包","shūbāo","n.","schoolbag",[4]],
+["所以","suǒyǐ","conj.","so, therefore",[4]],
+["条","tiáo","m.","(for trousers, roads, fish etc.)",[4]],
+["因为","yīnwèi","conj.","because",[4]],
+["等","děng","v.","wait",[5]],
+["跟","gēn","prep.","with",[5]],
+["进来","jìnlái","v.","come in",[5]],
+["酒店","jiǔdiàn","n.","hotel",[5]],
+["快","kuài","adj.","fast, quick; soon",[5]],
+["礼物","lǐwù","n.","gift, present",[5],1],
+["面","miàn","n.","noodles",[5]],
+["奶茶","nǎichá","n.","milk tea, bubble tea",[5]],
+["奶奶","nǎinai","n.","grandma (father's mother)",[5]],
+["上来","shànglái","v.","come up",[5]],
+["上去","shàngqù","v.","go up",[5]],
+["下来","xiàlái","v.","come down",[5]],
+["下面","xiàmian","n.","below, under",[5]],
+["下去","xiàqù","v.","go down",[5]],
+["爷爷","yéye","n.","grandpa (father's father)",[5]],
+["一会儿","yíhuìr","num.-m.","a moment, a little while",[5]],
+["准备","zhǔnbèi","v.","prepare, get ready",[5]],
+["走","zǒu","v.","walk; leave",[5]],
+["长","cháng","adj.","long",[6]],
+["床","chuáng","n.","bed",[6]],
+["蛋糕","dàngāo","n.","cake",[6],1],
+["地","de","part.","(links an adverbial to a verb)",[6]],
+["打开","dǎkāi","v.","open",[6]],
+["过","guò","v.","celebrate (a festival or birthday); spend (time)",[6]],
+["画","huà","v./n.","draw, paint; painting",[6]],
+["画笔","huàbǐ","n.","paintbrush",[6],1],
+["快乐","kuàilè","adj.","happy",[6]],
+["肉","ròu","n.","meat",[6]],
+["生日","shēngrì","n.","birthday",[6]],
+["舒服","shūfu","adj.","comfortable",[6]],
+["忘","wàng","v.","forget",[6]],
+["鱼","yú","n.","fish",[6]],
+["爱好","àihào","n.","hobby",[7]],
+["从","cóng","prep.","from",[7]],
+["打","dǎ","v.","play (ball games with hands)",[7]],
+["得","de","part.","(links a verb to a comment on it)",[7]],
+["开始","kāishǐ","v.","begin, start",[7]],
+["篮球","lánqiú","n.","basketball",[7]],
+["跑","pǎo","v.","run",[7]],
+["跑步","pǎobù","v.","run, jog",[7]],
+["球","qiú","n.","ball",[7]],
+["踢","tī","v.","kick, play (football)",[7]],
+["往","wǎng","prep.","towards",[7]],
+["游","yóu","v.","swim",[7]],
+["游泳","yóuyǒng","v.","swim",[7]],
+["运动","yùndòng","n./v.","sport; exercise",[7]],
+["足球","zúqiú","n.","football, soccer",[7]],
+["爱情片","àiqíngpiàn","n.","romance film",[8],1],
+["比","bǐ","prep.","than, compared with",[8]],
+["但是","dànshì","conj.","but",[8]],
+["点","diǎn","v.","order (food)",[8]],
+["饭馆","fànguǎn","n.","restaurant",[8]],
+["花","huā","n./v.","flower; spend (money, time)",[8,13]],
+["记得","jìde","v.","remember",[8]],
+["妻子","qīzi","n.","wife",[8]],
+["手表","shǒubiǎo","n.","wristwatch",[8]],
+["虽然","suīrán","conj.","although",[8]],
+["有意思","yǒu yìsi","adj.","interesting",[8]],
+["右","yòu","n.","right",[8]],
+["右边","yòubian","n.","right side",[8]],
+["丈夫","zhàngfu","n.","husband",[8]],
+["左","zuǒ","n.","left",[8]],
+["左边","zuǒbian","n.","left side",[8]],
+["高","gāo","adj.","tall, high",[9]],
+["个子","gèzi","n.","height, build",[9]],
+["坏","huài","adj.","bad; broken",[9]],
+["近","jìn","adj.","near, close",[9]],
+["咖啡","kāfēi","n.","coffee",[9]],
+["离","lí","prep.","from (distance)",[9]],
+["门口","ménkǒu","n.","doorway, entrance",[9]],
+["那么","nàme","pron.","so, like that",[9]],
+["男孩儿","nánháir","n.","boy",[9]],
+["旁边","pángbiān","n.","beside, next to",[9]],
+["这样","zhèyàng","pron.","like this, this way",[9]],
+["周","zhōu","n.","week",[9]],
+["走路","zǒulù","v.","walk, go on foot",[9]],
+["帮","bāng","v.","help",[10]],
+["本子","běnzi","n.","notebook",[10]],
+["笔","bǐ","n./m.","pen; (for sums of money)",[10,13]],
+["词","cí","n.","word",[10]],
+["错","cuò","adj.","wrong",[10]],
+["后面","hòumiàn","n.","behind, at the back",[10]],
+["开学","kāixué","v.","start of school term",[10]],
+["考","kǎo","v.","take a test, test",[10]],
+["考试","kǎoshì","n./v.","exam; sit an exam",[10]],
+["快要","kuàiyào","adv.","about to, soon",[10]],
+["门","mén","m./n.","(for subjects, courses); door",[10]],
+["题","tí","n.","question, problem (in a test)",[10]],
+["笑","xiào","v.","laugh, smile",[10]],
+["动","dòng","v.","move",[11]],
+["进","jìn","v.","enter, come or go in",[11]],
+["经常","jīngcháng","adv.","often",[11]],
+["路上","lùshang","n.","on the way",[11]],
+["慢","màn","adj.","slow",[11]],
+["身体","shēntǐ","n.","body; health",[11]],
+["时","shí","n.","when, at the time of",[11]],
+["疼","téng","adj.","painful, sore",[11]],
+["头","tóu","n.","head",[11]],
+["药","yào","n.","medicine",[11]],
+["药店","yàodiàn","n.","pharmacy",[11]],
+["着","zhe","part.","(marks a continuing action or state)",[11]],
+["最","zuì","adv.","most",[11]],
+["从小","cóngxiǎo","adv.","since childhood",[12]],
+["地铁","dìtiě","n.","subway, metro",[12]],
+["好","hǎo","adv.","very, so (好冷 = so cold)",[12]],
+["楼","lóu","n.","building; floor",[12]],
+["晴","qíng","adj.","sunny",[12]],
+["事情","shìqing","n.","matter, thing, affair",[12]],
+["外面","wàimiàn","n.","outside",[12]],
+["小时候","xiǎoshíhou","n.","in childhood",[12]],
+["阴","yīn","adj.","cloudy, overcast",[12]],
+["正","zhèng","adv.","in the middle of (doing), just",[12]],
+["站","zhàn","n./v.","station, stop; stand",[12,14]],
+["班","bān","n.","class",[13]],
+["告诉","gàosu","v.","tell",[13]],
+["教","jiāo","v.","teach",[13]],
+["可能","kěnéng","adv.","maybe, possibly",[13]],
+["里面","lǐmiàn","n.","inside",[13]],
+["那样","nàyàng","pron.","like that, that way",[13]],
+["上面","shàngmiàn","n.","on top of, above",[13]],
+["上网","shàngwǎng","v.","go online",[13]],
+["希望","xīwàng","v.","hope",[13]],
+["洗手间","xǐshǒujiān","n.","toilet, restroom",[13]],
+["新年","xīnnián","n.","New Year",[13],1],
+["包","bāo","v./n.","wrap (e.g. dumplings); bag",[14]],
+["房子","fángzi","n.","house",[14],1],
+["过年","guònián","v.","celebrate the (Chinese) New Year",[14]],
+["没意思","méi yìsi","adj.","boring",[14]],
+["女孩儿","nǚháir","n.","girl",[14]],
+["前面","qiánmiàn","n.","front, ahead",[14]],
+["跳舞","tiàowǔ","v.","dance",[14]],
+["位","wèi","m.","(polite, for people)",[14]],
+["小孩儿","xiǎoháir","n.","child",[14]],
+["姓","xìng","v./n.","be surnamed; surname",[14]],
+["眼睛","yǎnjing","n.","eye",[14]],
+["出国","chūguó","v.","go abroad",[15]],
+["出门","chūmén","v.","go out, leave home",[15]],
+["飞","fēi","v.","fly",[15]],
+["高中","gāozhōng","n.","high school",[15]],
+["好像","hǎoxiàng","adv.","seem, look like",[15],1],
+["机场","jīchǎng","n.","airport",[15]],
+["机票","jīpiào","n.","plane ticket",[15]],
+["路","lù","n.","road, way",[15]],
+["门票","ménpiào","n.","entrance ticket",[15]],
+["鸟","niǎo","n.","bird",[15]],
+["姓名","xìngmíng","n.","full name",[15]],
+["颐和园","Yíhé Yuán","prop.","the Summer Palace (Beijing)",[15]]
+];
+
+// Grammar: t title, s structure, e explanation, ex [[tokens with /, English]], q [[sentence with ＿, options (first is correct), English]]
+const GRAMMAR = {
+1:[
+ {t:"语气助词“吧”(2) Modal particle 吧", s:"Suggestion / request + 吧", e:"Put 吧 at the end of a suggestion or request to make it softer and friendlier, like 'let's...' or 'why don't you...'.",
+  ex:[["我们/一起/去/吧。","Let's go together."],["你/明天/再/来/吧。","Come again tomorrow."]],
+  q:[["太晚了，我们回家＿。",["吧","吗","呢","过"],"It's too late, let's go home."]]},
+ {t:"“是……的”句 The 是……的 sentence", s:"S + 是 + time / place / way / person + V + 的", e:"Use it for an action that already happened when you want to stress WHEN, WHERE, HOW or WITH WHOM it happened. 是 can be dropped in the positive, but never in the negative (不是……的).",
+  ex:[["我/是/昨天/到/北京/的。","I arrived in Beijing yesterday."],["他们/是/坐/飞机/来/的。","They came by plane."]],
+  q:[["你是怎么来＿？",["的","了","过","着"],"How did you get here?"],["我＿上个月来中国的。",["是","在","有","就"],"I came to China last month."]]},
+ {t:"兼语句 Pivotal sentences", s:"S + 请 / 让 / 叫 + person + V (+ O)", e:"The person after 请/让/叫 is the object of the first verb AND the one doing the second verb. 请 = invite or treat, 让 = let or ask, 叫 = tell.",
+  ex:[["朋友/请/我们/吃/北京烤鸭。","A friend treated us to Peking Duck."],["妈妈/让/我/早点儿/回家。","Mum asked me to come home early."]],
+  q:[["老师＿我们多说中文。",["让","给","从","跟"],"The teacher has us speak more Chinese."]]}
+],
+2:[
+ {t:"固定格式“还是……吧” Fixed pattern 还是……吧", s:"还是 + (better choice) + 吧", e:"After weighing options, 还是……吧 suggests the better one: 'we'd better...', 'how about ... instead'.",
+  ex:[["太/远/了，我们/还是/打车/去/吧。","It's too far, let's take a taxi instead."],["下雨/了，你/还是/别/出去/吧。","It's raining, you'd better not go out."]],
+  q:[["公交车太慢了，我们＿打车去吧。",["还是","或者","但是","所以"],"The bus is too slow, let's take a taxi instead."]]},
+ {t:"用“多”表达概数 Approximate numbers with 多", s:"10, 20, 100… + 多 + M + N  |  1–9 + M + 多 + N", e:"多 means 'more than, -odd'. After a round number (ten, twenty, a hundred) 多 comes before the measure word: 二十多个人. After a single digit it comes after the measure word: 三个多小时, 五块多.",
+  ex:[["我们/班/有/二十多个/学生。","Our class has twenty-odd students."],["我/等了/一个多/小时。","I waited for over an hour."]],
+  q:[["他三十＿岁了。",["多","几","些","点儿"],"He's in his thirties."],["我等了一个＿小时。",["多","几","点儿","些"],"I waited for over an hour."]]},
+ {t:"动词、动词性短语、主谓短语作定语 Verbs and phrases as attributives", s:"V / VP / S+V + 的 + N", e:"A whole verb phrase or a small 'subject + verb' clause can describe a noun. It always goes before 的 and the noun, the opposite of English 'the ticket (that) I bought'.",
+  ex:[["这/是/我/在/网上/买/的/票。","This is the ticket I bought online."],["去/北京大学/的/公交车/在/那儿。","The bus to Peking University is over there."]],
+  q:[["你昨天买＿书在哪儿？",["的","地","得","了"],"Where is the book you bought yesterday?"]]}
+],
+3:[
+ {t:"结果补语 Complement of result", s:"V + 完 / 好 / 懂 / 错 / 到 / 见", e:"A second word right after the verb shows the RESULT of the action: 吃完 finish eating, 听懂 understand by listening, 写错 write wrongly. Negate with 没(有): 我没听懂.",
+  ex:[["我/已经/吃完/饭/了。","I've already finished eating."],["这个/字/你/写错/了。","You wrote this character wrong."]],
+  q:[["老师说的话我都听＿了。",["懂","走","去","过"],"I understood everything the teacher said."],["作业我已经做＿了。",["完","去","着","过"],"I've already finished my homework."]]},
+ {t:"动词重叠(1) Verb reduplication (1)", s:"AA  /  A一A  (one-syllable verbs)", e:"Doubling a one-syllable verb makes it short and casual: 'have a look', 'give it a try'. You can put 一 in the middle: 看一看, 想一想.",
+  ex:[["你/看看/这个。","Have a look at this."],["我/想一想/再/告诉/你。","Let me think about it and then tell you."]],
+  q:[["这件衣服不错，你试＿吧。",["试","着","过","了"],"This one's nice, try it on."]]},
+ {t:"动词重叠(2) Verb reduplication (2)", s:"ABAB (two-syllable verbs)  /  A了A (done)", e:"Two-syllable verbs double as a whole: 介绍介绍, 休息休息 (not 介介绍绍). For a quick action already done, use A了A: 看了看.",
+  ex:[["我/给/你们/介绍介绍。","Let me introduce you."],["他/看了看/手表。","He glanced at his watch."]],
+  q:[["你累了，休息＿吧。",["休息","一休","着","过"],"You're tired, have a rest."]]}
+],
+4:[
+ {t:"动态助词“过” Aspect particle 过", s:"V + 过 (+ O)  |  没(有) + V + 过", e:"过 after a verb means you have had this experience at some time in the past. Negative: 没(有)…过, and keep the 过.",
+  ex:[["我/去过/西安。","I've been to Xi'an."],["他/没/吃过/北京烤鸭。","He's never had Peking Duck."]],
+  q:[["我没去＿上海。",["过","了","着","的"],"I've never been to Shanghai."]]},
+ {t:"因果复句“因为……，所以……” Cause and effect", s:"因为 + cause，所以 + result", e:"因为 gives the reason and 所以 gives the result. You can use just one of them if the meaning is clear.",
+  ex:[["因为/下雨/了，所以/我们/没/出去。","Because it rained, we didn't go out."],["因为/这条/裤子/太/长，所以/我/没/买。","These pants were too long, so I didn't buy them."]],
+  q:[["因为他病了，＿没来上课。",["所以","但是","虽然","还是"],"Because he was sick, he didn't come to class."]]},
+ {t:"“的”字短语 The 的 phrase", s:"adj / pron / V + 的  (noun left out)", e:"When the noun is obvious, drop it and keep 的: 红色的 'the red one', 我的 'mine', 新买的 'the one I just bought'.",
+  ex:[["我/不/喜欢/黑色的，我/要/白色的。","I don't like the black one, I want the white one."],["这个/书包/是/我的。","This schoolbag is mine."]],
+  q:[["你要哪件？我要红色＿。",["的","地","得","了"],"Which one do you want? I want the red one."]]}
+],
+5:[
+ {t:"简单趋向补语(1) Simple complement of direction (1)", s:"V + 来 (towards speaker)  /  V + 去 (away from speaker)", e:"来 shows movement towards where the speaker is; 去 shows movement away. 进来 come in, 出去 go out, 上来 come up, 下去 go down.",
+  ex:[["外面/冷，快/进来/吧。","It's cold outside, come in quickly."],["我/在/楼上，你/上来/吧。","I'm upstairs, come on up."]],
+  q:[["我在楼上等你，你快上＿吧！",["来","去","过","着"],"I'm waiting upstairs, come up!"]]},
+ {t:"简单趋向补语(2) Simple complement of direction (2)", s:"V + place + 来 / 去", e:"With a place word, the place goes BETWEEN the verb and 来/去: 回家去, 进教室来. Never 回去家.",
+  ex:[["他/回/家/去/了。","He's gone back home."],["老师/进/教室/来/了。","The teacher came into the classroom."]],
+  q:[["我们在教室里，老师快进教室＿了。",["来","去","到","过"],"We're in the classroom, the teacher is about to come in."],["哪句对？",["他回家去了。","他回去家了。","他去回家了。","他家回去了。"],"Which is correct?"]]},
+ {t:"固定格式“都……了” Fixed pattern 都……了", s:"都 + time / amount + 了", e:"都……了 means 'already', showing the speaker feels it is late, a lot or a big deal.",
+  ex:[["都/十二点/了，快/睡觉/吧。","It's already twelve, go to sleep."],["你/都/二十岁/了！","You're already twenty!"]],
+  q:[["＿八点了，你怎么还不起床？",["都","就","才","也"],"It's already eight, why aren't you up?"]]}
+],
+6:[
+ {t:"形容词重叠 Adjective reduplication", s:"AA(的)  /  AABB(的)", e:"Doubling an adjective makes the description vivid. One syllable: 大大的, 慢慢地. Two syllables: 高高兴兴, 舒舒服服. Don't add 很 in front of a doubled adjective.",
+  ex:[["她/有/一双/大大的/眼睛。","She has big, big eyes."],["孩子们/高高兴兴/地/唱歌。","The kids sing happily."]],
+  q:[["我们＿地过了一个生日。",["高高兴兴","高兴高兴","很高高兴兴","高兴兴"],"We had a really happy birthday."]]},
+ {t:"固定短语“什么的” Set phrase 什么的", s:"A、B、C + 什么的", e:"Put 什么的 after a list to mean 'and so on', 'and stuff like that'. Casual spoken style.",
+  ex:[["桌子/上/有/蛋糕、水果、牛奶/什么的。","There's cake, fruit, milk and so on on the table."],["他/喜欢/画画儿、唱歌/什么的。","He likes drawing, singing, that kind of thing."]],
+  q:[["我买了苹果、香蕉＿。",["什么的","的什么","什么","等的"],"I bought apples, bananas and so on."]]},
+ {t:"结构助词“地” Structural particle 地", s:"adverbial (adj / doubled adj) + 地 + V", e:"地 links a word that describes HOW to the verb after it: 高兴地说 'said happily', 慢慢地走 'walk slowly'. Compare: 的 before nouns, 地 before verbs, 得 after verbs.",
+  ex:[["她/高兴/地/说：“谢谢！”","She said happily, 'Thanks!'"],["你/慢慢/地/吃。","Eat slowly."]],
+  q:[["他每天都认真＿学习中文。",["地","的","得","了"],"He studies Chinese carefully every day."]]}
+],
+7:[
+ {t:"紧缩复句“一……就……” As soon as", s:"(S) 一 + V1，(S) 就 + V2", e:"V2 happens right after V1. If there are two subjects, put each before 一 and 就.",
+  ex:[["我/一/到家/就/给/你/打电话。","I'll call you as soon as I get home."],["他/一/下课/就/去/打篮球。","As soon as class ends he goes to play basketball."]],
+  q:[["我一回家＿睡觉了。",["就","才","都","也"],"I went to sleep as soon as I got home."]]},
+ {t:"状态补语(1) Complement of state (1)", s:"V + 得 + (很) adj", e:"Use 得 after a verb to comment on how the action is done: 跑得很快 'runs fast'. Negative: V得不adj. Question: V得怎么样?",
+  ex:[["他/跑/得/很/快。","He runs fast."],["你/说/得/真/好！","You speak really well!"]],
+  q:[["她游泳游＿很好。",["得","地","的","了"],"She swims well."]]},
+ {t:"状态补语(2) Complement of state (2)", s:"(V) + O + V + 得 + adj  /  O + V + 得 + adj", e:"With an object, repeat the verb: 他打篮球打得很好. Or drop the first verb and put the object at the front: 他篮球打得很好. You can't put the object after 得.",
+  ex:[["他/篮球/打/得/很/好。","He plays basketball well."],["我/足球/踢/得/不/好。","I don't play football well."]],
+  q:[["他说中文说得＿？",["怎么样","什么","哪儿","几"],"How well does he speak Chinese?"],["哪句对？",["她唱歌唱得很好。","她唱得歌很好。","她唱歌得很好。","她得唱歌很好。"],"Which is correct?"]]}
+],
+8:[
+ {t:"比较句(1) Comparative sentences (1)", s:"A + 比 + B + adj", e:"A is more ... than B. Don't put 很 or 非常 before the adjective: 他比我高 (not 他比我很高).",
+  ex:[["我/比/他/高。","I'm taller than him."],["今天/比/昨天/热。","Today is hotter than yesterday."]],
+  q:[["这个手表＿那个贵。",["比","跟","从","给"],"This watch is more expensive than that one."]]},
+ {t:"比较句(2) Comparative sentences (2)", s:"A + 没有 + B + (那么/这么) + adj", e:"The negative of a 比 comparison: A is not as ... as B. Use 没有, not 不比, for 'not as ... as'.",
+  ex:[["我/没有/他/高。","I'm not as tall as him."],["北京/没有/上海/那么/热。","Beijing isn't as hot as Shanghai."]],
+  q:[["坐公交车＿打车快。",["没有","不","别","没"],"Taking the bus isn't as fast as a taxi."]]},
+ {t:"转折复句“虽然……，但是……” Although … but …", s:"虽然 + A，但是 / 可是 + B", e:"A is true, but B is still true. Unlike English, Chinese happily uses both 'although' and 'but' together.",
+  ex:[["虽然/这个/饭馆/不/大，但是/菜/很/好吃。","Although this restaurant is small, the food is great."],["虽然/你/忘了，但是/我/记得。","Even though you forgot, I remembered."]],
+  q:[["虽然外面很冷，＿他还是去跑步了。",["但是","所以","因为","就"],"Although it's cold outside, he still went running."]]}
+],
+9:[
+ {t:"比较句(3) Comparative sentences (3)", s:"A + 比 + B + adj + 一点儿 / 一些 / number", e:"Add the size of the difference AFTER the adjective: 大三岁 'three years older', 便宜一点儿 'a bit cheaper'.",
+  ex:[["我/比/他/大/三岁。","I'm three years older than him."],["这件/比/那件/便宜/一点儿。","This one is a bit cheaper than that one."]],
+  q:[["他比我高＿。",["一点儿","有点儿","很","非常"],"He's a little taller than me."]]},
+ {t:"动词“离” The word 离 (distance)", s:"A + 离 + B + (很) 远 / 近", e:"离 says how far A is from B. It's for distance (or time) between two points, not for movement 'from' (that's 从).",
+  ex:[["我家/离/公司/很/近。","My home is close to the office."],["奶茶店/离/这儿/不/远。","The bubble tea shop isn't far from here."]],
+  q:[["机场＿这儿远吗？",["离","从","在","往"],"Is the airport far from here?"]]},
+ {t:"时量补语(1) Complement of duration (1)", s:"V + (了) + duration  |  V + O + V + duration  |  V + duration + (的) + O", e:"Put how long something lasted AFTER the verb, not before it. With an object, repeat the verb or put the time before the object: 学了两年中文.",
+  ex:[["我/每天/跑步/跑/一个/小时。","I run for an hour every day."],["他/学了/两年/中文。","He studied Chinese for two years."]],
+  q:[["我在这儿等了＿。",["二十分钟","二十分钟前","的二十分钟","二十点"],"I waited here for twenty minutes."]]}
+],
+10:[
+ {t:"主谓谓语句 Subject-predicate phrase as predicate", s:"Topic + [subject + predicate]", e:"The main subject is a topic, and the comment on it is a mini sentence: 奶奶身体很好 'Grandma, (her) health is good'. Very common for body parts and features.",
+  ex:[["我/今天/头/很/疼。","My head hurts today."],["这个/饭馆/菜/很/好吃。","This restaurant's food is delicious."]],
+  q:[["奶奶八十岁了，＿很好。",["身体","身上","个子","眼睛高"],"Grandma is eighty and in good health."]]},
+ {t:"选择问句 Alternative questions", s:"(是) A 还是 B？", e:"还是 asks the listener to choose. Don't add 吗 to a 还是 question. (In statements, use 或者 for 'or'.)",
+  ex:[["你/喝/茶/还是/喝/咖啡？","Will you have tea or coffee?"],["你/今天/去/还是/明天/去？","Are you going today or tomorrow?"]],
+  q:[["你想坐地铁＿坐公交车？",["还是","或者","和","但是"],"Do you want to take the subway or the bus?"]]},
+ {t:"固定格式“要/快/快要/就要……了” About to …", s:"要 / 快 / 快要 / 就要 + V + 了", e:"All mean something is about to happen. You can add a time word before 就要 (明天就要考试了), but NOT before 快要 or 快.",
+  ex:[["快要/考试/了。","The exam is coming soon."],["明天/就要/开学/了。","School starts tomorrow."]],
+  q:[["下个星期＿考试了。",["就要","快要","快","要快"],"We have exams next week."]]}
+],
+11:[
+ {t:"动态助词“着”(1) Aspect particle 着 (1)", s:"V + 着 (+ O)", e:"着 shows a state that continues: 门开着 'the door is open', 他穿着红衣服 'he's wearing red'. Negative: 没(有) V 着.",
+  ex:[["门/开/着/呢。","The door is open."],["她/穿/着/一件/红色/的/衣服。","She is wearing a red top."]],
+  q:[["教室的门开＿呢。",["着","过","了","得"],"The classroom door is open."]]},
+ {t:"动态助词“着”(2) Aspect particle 着 (2)", s:"V1 + 着 + V2", e:"V1着 shows the way or state in which V2 is done: 笑着说 'say with a smile', 坐着吃 'eat sitting down', 走着去 'go on foot'.",
+  ex:[["他/笑/着/说：“没关系。”","He said with a smile, 'No problem.'"],["我们/走/着/去/吧。","Let's walk there."]],
+  q:[["他喜欢躺＿看书。",["着","了","过","地"],"He likes to read lying down."]]},
+ {t:"程度副词“最” Adverb of degree 最", s:"最 + adj / mental verb", e:"最 means 'the most'. It goes before adjectives and feeling verbs like 喜欢, 想, 爱.",
+  ex:[["我/最/喜欢/吃/中国菜。","I like Chinese food the most."],["他/是/我们/班/最/高/的/学生。","He's the tallest student in our class."]],
+  q:[["这么多运动里，我＿喜欢游泳。",["最","更","比","太"],"Of all these sports, I like swimming most."]]}
+],
+12:[
+ {t:"比较句(4) Comparative sentences (4)", s:"A + 比 + B + adj + 多了 / 得多", e:"Add 多了 or 得多 after the adjective to say the difference is BIG: 冷多了 'much colder'.",
+  ex:[["这里/比/北京/冷/多了。","It's much colder here than in Beijing."],["坐/飞机/比/坐/火车/快/得多。","Flying is much faster than the train."]],
+  q:[["今天比昨天热＿。",["多了","很多了","非常","太"],"Today is much hotter than yesterday."]]},
+ {t:"比较句(5) Comparative sentences (5)", s:"A + 比 + B + 更 / 还 + adj", e:"更 and 还 mean 'even more'. Use them when B already has the quality: 今天比昨天还冷 means yesterday was cold too.",
+  ex:[["今天/比/昨天/还/冷。","Today is even colder than yesterday."],["地铁/比/公交车/更/快。","The subway is even faster than the bus."]],
+  q:[["这件很好看，那件比这件＿好看。",["更","很","非常","太"],"This one looks good, that one looks even better."]]},
+ {t:"比较句(6) Comparative sentences (6)", s:"A + V + 得 + 比 + B + adj  /  A + 比 + B + V + 得 + adj", e:"To compare how well two people DO something, combine 比 with the 得 complement. 比B can go before the verb or after 得.",
+  ex:[["他/跑/得/比/我/快。","He runs faster than me."],["她/比/我/唱/得/好。","She sings better than me."]],
+  q:[["我妹妹说中文说得＿我好。",["比","跟","没","和"],"My sister speaks Chinese better than me."]]}
+],
+13:[
+ {t:"双宾语句(2) Double-object sentences (2)", s:"V + person + thing  (教 / 送 / 告诉 / 给 / 问)", e:"Some verbs take two objects: first the PERSON, then the THING: 教我们中文 'teach us Chinese'.",
+  ex:[["王老师/教/我们/中文。","Teacher Wang teaches us Chinese."],["请/你/告诉/我/你的/电话。","Please tell me your phone number."]],
+  q:[["哪句对？",["他教我们中文。","他教中文我们。","他我们教中文。","他中文教我们给。"],"Which is correct?"],["朋友送了＿。",["我一本书","一本书我","书我一本","我书一本"],"A friend gave me a book."]]},
+ {t:"比较句(7) Comparative sentences (7)", s:"A + 跟 + B + (不)一样 (+ adj)", e:"A is the same as B, or as ... as B. Negative: 不一样. Add an adjective to say in what way: 跟我一样高.",
+  ex:[["我的/手机/跟/你的/一样。","My phone is the same as yours."],["今天/跟/昨天/一样/冷。","Today is as cold as yesterday."]],
+  q:[["他的个子跟我＿高。",["一样","一起","比","没有"],"He's as tall as me."]]},
+ {t:"比较句(8) Comparative sentences (8)", s:"A + 有 + B + (这么 / 那么) + adj", e:"有 here means A reaches B's level. Often in questions or about growth: 弟弟有哥哥那么高了 'The younger brother is as tall as the older one now'.",
+  ex:[["弟弟/有/哥哥/那么/高/了。","The little brother is now as tall as the big brother."],["你/的/中文/有/他/这么/好/吗？","Is your Chinese as good as his?"]],
+  q:[["这个房间＿那个房间那么大吗？",["有","比","是","跟"],"Is this room as big as that one?"]]}
+],
+14:[
+ {t:"存现句(2) Existential sentences (2)", s:"Place + V + 着 / 了 / 过来 + (num-m) + N", e:"Starts with a PLACE, then says what is there, appears or leaves: 桌子上放着一个蛋糕 'On the table there's a cake'. The thing comes after the verb and is usually 'a / some'.",
+  ex:[["桌子/上/放/着/一个/蛋糕。","There's a cake on the table."],["前面/走/过来/一位/老人。","An old person walked over from up ahead."]],
+  q:[["门口站＿一个小孩儿。",["着","的","得","地"],"A child is standing at the door."]]},
+ {t:"程度副词“多” Adverb of degree 多 (how …!)", s:"多 + adj (+ 啊)！", e:"多 before an adjective in an exclamation means 'how ...!' or 'so ...!': 多好啊 'how nice!'. Often ends with 啊.",
+  ex:[["一个人/过年/多/没意思/啊！","Spending New Year alone is so boring!"],["今天/天气/多/好/啊！","What lovely weather today!"]],
+  q:[["你看，这些花＿漂亮啊！",["多","很","最","更"],"Look, how beautiful these flowers are!"]]},
+ {t:"复合趋向补语 Compound complement of direction", s:"V + 上/下/进/出/回/过/起 + 来/去", e:"Two direction words after the verb: the first says which way (in, out, up...), the second says towards (来) or away from (去) the speaker. A place word goes before 来/去: 走进教室来.",
+  ex:[["他/从/外面/跑/进来/了。","He ran in from outside."],["她/拿/出来/一个/礼物。","She took out a present."]],
+  q:[["小狗从门口跑＿了。",["进来","进","来进","去进"],"The puppy ran in from the doorway."]]}
+],
+15:[
+ {t:"动量补语(1) Complement of frequency (1)", s:"V + (了/过) + num + 次 / 遍", e:"Says how many times an action happens. 次 counts times; 遍 counts times through from start to end (reading, watching).",
+  ex:[["我/去过/两次/中国。","I've been to China twice."],["这个/电影/我/看了/三遍。","I've watched this film three times."]],
+  q:[["我想再去＿中国。",["一次","次一","一个","一边"],"I want to go to China once more."]]},
+ {t:"动量补语(2) Complement of frequency (2)", s:"V + pronoun + num次  |  V + num次 + N  or  V + N + num次 (places / names)", e:"A pronoun object goes BEFORE the count: 见过他一次. A place or name can go either side: 去过两次北京 or 去过北京两次.",
+  ex:[["我/见过/他/一次。","I've met him once."],["我们/去过/颐和园/两次。","We've been to the Summer Palace twice."]],
+  q:[["哪句对？",["我找过他两次。","我找过两次他。","我两次找过他。","我找两次过他。"],"Which is correct?"]]},
+ {t:"“有”字句(2) 有 sentences (2)", s:"A + 有 + num-m (+ adj)", e:"有 + a number means something reaches that amount: 他有一米八 'he's 1.8 m tall', 机票有八千多块 'the ticket is over 8,000'.",
+  ex:[["他/的/个子/有/一米八。","He's 1.8 metres tall."],["从/这儿/到/机场/有/二十多/公里。","It's over 20 km from here to the airport."]],
+  q:[["这条鱼＿三斤重。",["有","是","在","比"],"This fish weighs (a full) three jin."]]}
+]
+};
+
+// Pinyin for every grammar example and quiz sentence. sentence|pinyin
+const SENT_RAW = `
+我们一起去吧。|Wǒmen yìqǐ qù ba.
+你明天再来吧。|Nǐ míngtiān zài lái ba.
+太晚了，我们回家吧。|Tài wǎn le, wǒmen huí jiā ba.
+我是昨天到北京的。|Wǒ shì zuótiān dào Běijīng de.
+他们是坐飞机来的。|Tāmen shì zuò fēijī lái de.
+你是怎么来的？|Nǐ shì zěnme lái de?
+我是上个月来中国的。|Wǒ shì shàng ge yuè lái Zhōngguó de.
+朋友请我们吃北京烤鸭。|Péngyou qǐng wǒmen chī Běijīng Kǎoyā.
+妈妈让我早点儿回家。|Māma ràng wǒ zǎo diǎnr huí jiā.
+老师让我们多说中文。|Lǎoshī ràng wǒmen duō shuō Zhōngwén.
+太远了，我们还是打车去吧。|Tài yuǎn le, wǒmen háishi dǎchē qù ba.
+下雨了，你还是别出去吧。|Xià yǔ le, nǐ háishi bié chūqù ba.
+公交车太慢了，我们还是打车去吧。|Gōngjiāochē tài màn le, wǒmen háishi dǎchē qù ba.
+我们班有二十多个学生。|Wǒmen bān yǒu èrshí duō ge xuéshēng.
+我等了一个多小时。|Wǒ děngle yí ge duō xiǎoshí.
+他三十多岁了。|Tā sānshí duō suì le.
+这是我在网上买的票。|Zhè shì wǒ zài wǎngshang mǎi de piào.
+去北京大学的公交车在那儿。|Qù Běijīng Dàxué de gōngjiāochē zài nàr.
+你昨天买的书在哪儿？|Nǐ zuótiān mǎi de shū zài nǎr?
+我已经吃完饭了。|Wǒ yǐjīng chīwán fàn le.
+这个字你写错了。|Zhège zì nǐ xiěcuò le.
+老师说的话我都听懂了。|Lǎoshī shuō de huà wǒ dōu tīngdǒng le.
+作业我已经做完了。|Zuòyè wǒ yǐjīng zuòwán le.
+你看看这个。|Nǐ kànkan zhège.
+我想一想再告诉你。|Wǒ xiǎng yi xiǎng zài gàosu nǐ.
+这件衣服不错，你试试吧。|Zhè jiàn yīfu búcuò, nǐ shìshi ba.
+我给你们介绍介绍。|Wǒ gěi nǐmen jièshào jièshào.
+他看了看手表。|Tā kànle kàn shǒubiǎo.
+你累了，休息休息吧。|Nǐ lèi le, xiūxi xiūxi ba.
+我去过西安。|Wǒ qùguo Xī'ān.
+他没吃过北京烤鸭。|Tā méi chīguo Běijīng Kǎoyā.
+我没去过上海。|Wǒ méi qùguo Shànghǎi.
+因为下雨了，所以我们没出去。|Yīnwèi xià yǔ le, suǒyǐ wǒmen méi chūqù.
+因为这条裤子太长，所以我没买。|Yīnwèi zhè tiáo kùzi tài cháng, suǒyǐ wǒ méi mǎi.
+因为他病了，所以没来上课。|Yīnwèi tā bìng le, suǒyǐ méi lái shàngkè.
+我不喜欢黑色的，我要白色的。|Wǒ bù xǐhuan hēisè de, wǒ yào báisè de.
+这个书包是我的。|Zhège shūbāo shì wǒ de.
+你要哪件？我要红色的。|Nǐ yào nǎ jiàn? Wǒ yào hóngsè de.
+外面冷，快进来吧。|Wàimiàn lěng, kuài jìnlái ba.
+我在楼上，你上来吧。|Wǒ zài lóu shàng, nǐ shànglái ba.
+我在楼上等你，你快上来吧！|Wǒ zài lóu shàng děng nǐ, nǐ kuài shànglái ba!
+他回家去了。|Tā huí jiā qù le.
+老师进教室来了。|Lǎoshī jìn jiàoshì lái le.
+我们在教室里，老师快进教室来了。|Wǒmen zài jiàoshì lǐ, lǎoshī kuài jìn jiàoshì lái le.
+都十二点了，快睡觉吧。|Dōu shí'èr diǎn le, kuài shuìjiào ba.
+你都二十岁了！|Nǐ dōu èrshí suì le!
+都八点了，你怎么还不起床？|Dōu bā diǎn le, nǐ zěnme hái bù qǐchuáng?
+她有一双大大的眼睛。|Tā yǒu yì shuāng dàdà de yǎnjing.
+孩子们高高兴兴地唱歌。|Háizimen gāogāoxìngxìng de chàng gē.
+我们高高兴兴地过了一个生日。|Wǒmen gāogāoxìngxìng de guòle yí ge shēngrì.
+桌子上有蛋糕、水果、牛奶什么的。|Zhuōzi shàng yǒu dàngāo, shuǐguǒ, niúnǎi shénmede.
+他喜欢画画儿、唱歌什么的。|Tā xǐhuan huà huàr, chàng gē shénmede.
+我买了苹果、香蕉什么的。|Wǒ mǎile píngguǒ, xiāngjiāo shénmede.
+她高兴地说：“谢谢！”|Tā gāoxìng de shuō: “Xièxie!”
+你慢慢地吃。|Nǐ mànmàn de chī.
+他每天都认真地学习中文。|Tā měi tiān dōu rènzhēn de xuéxí Zhōngwén.
+我一到家就给你打电话。|Wǒ yí dào jiā jiù gěi nǐ dǎ diànhuà.
+他一下课就去打篮球。|Tā yí xiàkè jiù qù dǎ lánqiú.
+我一回家就睡觉了。|Wǒ yì huí jiā jiù shuìjiào le.
+他跑得很快。|Tā pǎo de hěn kuài.
+你说得真好！|Nǐ shuō de zhēn hǎo!
+她游泳游得很好。|Tā yóuyǒng yóu de hěn hǎo.
+他篮球打得很好。|Tā lánqiú dǎ de hěn hǎo.
+我足球踢得不好。|Wǒ zúqiú tī de bù hǎo.
+他说中文说得怎么样？|Tā shuō Zhōngwén shuō de zěnmeyàng?
+她唱歌唱得很好。|Tā chàng gē chàng de hěn hǎo.
+我比他高。|Wǒ bǐ tā gāo.
+今天比昨天热。|Jīntiān bǐ zuótiān rè.
+这个手表比那个贵。|Zhège shǒubiǎo bǐ nàge guì.
+我没有他高。|Wǒ méiyǒu tā gāo.
+北京没有上海那么热。|Běijīng méiyǒu Shànghǎi nàme rè.
+坐公交车没有打车快。|Zuò gōngjiāochē méiyǒu dǎchē kuài.
+虽然这个饭馆不大，但是菜很好吃。|Suīrán zhège fànguǎn bú dà, dànshì cài hěn hǎochī.
+虽然你忘了，但是我记得。|Suīrán nǐ wàng le, dànshì wǒ jìde.
+虽然外面很冷，但是他还是去跑步了。|Suīrán wàimiàn hěn lěng, dànshì tā háishi qù pǎobù le.
+我比他大三岁。|Wǒ bǐ tā dà sān suì.
+这件比那件便宜一点儿。|Zhè jiàn bǐ nà jiàn piányi yìdiǎnr.
+他比我高一点儿。|Tā bǐ wǒ gāo yìdiǎnr.
+我家离公司很近。|Wǒ jiā lí gōngsī hěn jìn.
+奶茶店离这儿不远。|Nǎichá diàn lí zhèr bù yuǎn.
+机场离这儿远吗？|Jīchǎng lí zhèr yuǎn ma?
+我每天跑步跑一个小时。|Wǒ měi tiān pǎobù pǎo yí ge xiǎoshí.
+他学了两年中文。|Tā xuéle liǎng nián Zhōngwén.
+我在这儿等了二十分钟。|Wǒ zài zhèr děngle èrshí fēnzhōng.
+我今天头很疼。|Wǒ jīntiān tóu hěn téng.
+这个饭馆菜很好吃。|Zhège fànguǎn cài hěn hǎochī.
+奶奶八十岁了，身体很好。|Nǎinai bāshí suì le, shēntǐ hěn hǎo.
+你喝茶还是喝咖啡？|Nǐ hē chá háishi hē kāfēi?
+你今天去还是明天去？|Nǐ jīntiān qù háishi míngtiān qù?
+你想坐地铁还是坐公交车？|Nǐ xiǎng zuò dìtiě háishi zuò gōngjiāochē?
+快要考试了。|Kuàiyào kǎoshì le.
+明天就要开学了。|Míngtiān jiù yào kāixué le.
+下个星期就要考试了。|Xià ge xīngqī jiù yào kǎoshì le.
+门开着呢。|Mén kāizhe ne.
+她穿着一件红色的衣服。|Tā chuānzhe yí jiàn hóngsè de yīfu.
+教室的门开着呢。|Jiàoshì de mén kāizhe ne.
+他笑着说：“没关系。”|Tā xiàozhe shuō: “Méi guānxi.”
+我们走着去吧。|Wǒmen zǒuzhe qù ba.
+他喜欢躺着看书。|Tā xǐhuan tǎngzhe kàn shū.
+我最喜欢吃中国菜。|Wǒ zuì xǐhuan chī Zhōngguó cài.
+他是我们班最高的学生。|Tā shì wǒmen bān zuì gāo de xuéshēng.
+这么多运动里，我最喜欢游泳。|Zhème duō yùndòng lǐ, wǒ zuì xǐhuan yóuyǒng.
+这里比北京冷多了。|Zhèlǐ bǐ Běijīng lěng duō le.
+坐飞机比坐火车快得多。|Zuò fēijī bǐ zuò huǒchē kuài de duō.
+今天比昨天热多了。|Jīntiān bǐ zuótiān rè duō le.
+今天比昨天还冷。|Jīntiān bǐ zuótiān hái lěng.
+地铁比公交车更快。|Dìtiě bǐ gōngjiāochē gèng kuài.
+这件很好看，那件比这件更好看。|Zhè jiàn hěn hǎokàn, nà jiàn bǐ zhè jiàn gèng hǎokàn.
+他跑得比我快。|Tā pǎo de bǐ wǒ kuài.
+她比我唱得好。|Tā bǐ wǒ chàng de hǎo.
+我妹妹说中文说得比我好。|Wǒ mèimei shuō Zhōngwén shuō de bǐ wǒ hǎo.
+王老师教我们中文。|Wáng lǎoshī jiāo wǒmen Zhōngwén.
+请你告诉我你的电话。|Qǐng nǐ gàosu wǒ nǐ de diànhuà.
+他教我们中文。|Tā jiāo wǒmen Zhōngwén.
+朋友送了我一本书。|Péngyou sòngle wǒ yì běn shū.
+我的手机跟你的一样。|Wǒ de shǒujī gēn nǐ de yíyàng.
+今天跟昨天一样冷。|Jīntiān gēn zuótiān yíyàng lěng.
+他的个子跟我一样高。|Tā de gèzi gēn wǒ yíyàng gāo.
+弟弟有哥哥那么高了。|Dìdi yǒu gēge nàme gāo le.
+你的中文有他这么好吗？|Nǐ de Zhōngwén yǒu tā zhème hǎo ma?
+这个房间有那个房间那么大吗？|Zhège fángjiān yǒu nàge fángjiān nàme dà ma?
+桌子上放着一个蛋糕。|Zhuōzi shàng fàngzhe yí ge dàngāo.
+前面走过来一位老人。|Qiánmiàn zǒu guòlái yí wèi lǎorén.
+门口站着一个小孩儿。|Ménkǒu zhànzhe yí ge xiǎoháir.
+一个人过年多没意思啊！|Yí ge rén guònián duō méi yìsi a!
+今天天气多好啊！|Jīntiān tiānqì duō hǎo a!
+你看，这些花多漂亮啊！|Nǐ kàn, zhèxiē huā duō piàoliang a!
+他从外面跑进来了。|Tā cóng wàimiàn pǎo jìnlái le.
+她拿出来一个礼物。|Tā ná chūlái yí ge lǐwù.
+小狗从门口跑进来了。|Xiǎo gǒu cóng ménkǒu pǎo jìnlái le.
+我去过两次中国。|Wǒ qùguo liǎng cì Zhōngguó.
+这个电影我看了三遍。|Zhège diànyǐng wǒ kànle sān biàn.
+我想再去一次中国。|Wǒ xiǎng zài qù yí cì Zhōngguó.
+我见过他一次。|Wǒ jiànguo tā yí cì.
+我们去过颐和园两次。|Wǒmen qùguo Yíhé Yuán liǎng cì.
+我找过他两次。|Wǒ zhǎoguo tā liǎng cì.
+他的个子有一米八。|Tā de gèzi yǒu yì mǐ bā.
+从这儿到机场有二十多公里。|Cóng zhèr dào jīchǎng yǒu èrshí duō gōnglǐ.
+这条鱼有三斤重。|Zhè tiáo yú yǒu sān jīn zhòng.
+`;
+
+// HSK 1: the 300 level 1 words of the 2026 syllabus, in pinyin order. hanzi|pinyin|part of speech|English
+const HSK1_RAW = `
+爱|ài|v.|love
+八|bā|num.|eight
+爸爸|bàba|n.|dad, father
+吧|ba|part.|(softens a suggestion or a guess)
+白天|báitiān|n.|daytime
+百|bǎi|num.|hundred
+半|bàn|num.|half
+包子|bāozi|n.|steamed bun with filling
+杯子|bēizi|n.|cup, glass
+本|běn|m.|(for books)
+边|biān|n.|side, edge
+病|bìng|n./v.|illness; be ill
+不|bù|adv.|not, no
+不客气|bú kèqi|phr.|you're welcome
+不要|búyào|adv.|don't (do something)
+菜|cài|n.|dish of food; vegetable
+茶|chá|n.|tea
+唱|chàng|v.|sing
+超市|chāoshì|n.|supermarket
+车|chē|n.|car, vehicle
+吃|chī|v.|eat
+出租车|chūzūchē|n.|taxi
+穿|chuān|v.|wear, put on
+打电话|dǎ diànhuà|phr.|make a phone call
+大|dà|adj.|big, large
+大家|dàjiā|pron.|everyone
+大学|dàxué|n.|university
+大学生|dàxuéshēng|n.|university student
+到|dào|v.|arrive, reach
+的|de|part.|(shows possession or links a description to a noun)
+第|dì|pref.|(makes order numbers: first, second)
+弟弟|dìdi|n.|younger brother
+点|diǎn|m.|o'clock
+店|diàn|n.|shop, store
+电话|diànhuà|n.|telephone; phone call
+电脑|diànnǎo|n.|computer
+电视|diànshì|n.|television
+电影|diànyǐng|n.|film, movie
+电影院|diànyǐngyuàn|n.|cinema
+东西|dōngxi|n.|thing, stuff
+都|dōu|adv.|all, both
+读|dú|v.|read (aloud)
+读书|dúshū|v.|read books; study
+对|duì|adj./prep.|correct; to, towards
+对不起|duìbuqǐ|phr.|sorry
+多|duō|adj.|many, much
+多少|duōshao|pron.|how many, how much
+儿子|érzi|n.|son
+二|èr|num.|two
+饭|fàn|n.|meal; cooked rice
+饭店|fàndiàn|n.|restaurant; hotel
+房间|fángjiān|n.|room
+非常|fēicháng|adv.|extremely, very
+飞机|fēijī|n.|plane
+分|fēn|m.|minute (on the clock); point, mark
+分钟|fēnzhōng|m.|minute (length of time)
+高兴|gāoxìng|adj.|happy, glad
+歌|gē|n.|song
+哥哥|gēge|n.|older brother
+个|gè|m.|(general measure word)
+给|gěi|v./prep.|give; to, for
+公司|gōngsī|n.|company
+工作|gōngzuò|v./n.|work; job
+狗|gǒu|n.|dog
+贵|guì|adj.|expensive
+国|guó|n.|country
+还|hái|adv.|still; also
+孩子|háizi|n.|child
+汉语|Hànyǔ|n.|Chinese language
+汉字|Hànzì|n.|Chinese character
+好|hǎo|adj.|good, fine
+好吃|hǎochī|adj.|tasty, delicious
+好看|hǎokàn|adj.|good-looking; good to watch or read
+好听|hǎotīng|adj.|nice to listen to
+好玩儿|hǎowánr|adj.|fun
+号|hào|n.|number; date (day of the month)
+喝|hē|v.|drink
+和|hé|conj./prep.|and; with
+很|hěn|adv.|very
+后|hòu|n.|after; behind
+回|huí|v.|go back, return
+会|huì|v.|can (a learned skill); will
+火车|huǒchē|n.|train
+鸡蛋|jīdàn|n.|egg
+几|jǐ|pron.|how many (small number); a few
+家|jiā|n./m.|home, family; (for shops and companies)
+家人|jiārén|n.|family member
+见|jiàn|v.|see, meet
+件|jiàn|m.|(for clothes, matters)
+饺子|jiǎozi|n.|dumpling
+叫|jiào|v.|be called; call
+姐姐|jiějie|n.|older sister
+今年|jīnnián|n.|this year
+今天|jīntiān|n.|today
+九|jiǔ|num.|nine
+觉得|juéde|v.|think, feel
+开|kāi|v.|open; turn on
+开车|kāichē|v.|drive a car
+看|kàn|v.|look at, watch; read
+看病|kànbìng|v.|see a doctor
+看见|kànjiàn|v.|see, catch sight of
+可以|kěyǐ|v.|may, can (be allowed)
+课|kè|n.|lesson, class
+口|kǒu|n./m.|mouth; (for family members, mouthfuls)
+块|kuài|m.|yuan (spoken); piece
+来|lái|v.|come
+老师|lǎoshī|n.|teacher
+了|le|part.|(marks a finished action or a change)
+冷|lěng|adj.|cold
+里|lǐ|n.|in, inside
+两|liǎng|num.|two (of something)
+零|líng|num.|zero
+六|liù|num.|six
+妈妈|māma|n.|mum, mother
+吗|ma|part.|(turns a sentence into a yes/no question)
+买|mǎi|v.|buy
+卖|mài|v.|sell
+忙|máng|adj.|busy
+猫|māo|n.|cat
+没关系|méi guānxi|phr.|it doesn't matter, that's OK
+没事|méishì|phr.|it's nothing, no problem
+没有|méiyǒu|v./adv.|not have; there isn't; did not
+妹妹|mèimei|n.|younger sister
+们|men|suf.|(makes plurals for people)
+米饭|mǐfàn|n.|cooked rice
+面包|miànbāo|n.|bread
+面条儿|miàntiáor|n.|noodles
+明年|míngnián|n.|next year
+明天|míngtiān|n.|tomorrow
+名字|míngzi|n.|name
+哪|nǎ|pron.|which
+哪个|nǎge|pron.|which one
+哪里|nǎlǐ|pron.|where
+哪儿|nǎr|pron.|where (spoken)
+哪些|nǎxiē|pron.|which ones
+那|nà|pron.|that
+那边|nàbiān|pron.|over there, there
+那个|nàge|pron.|that one
+那里|nàlǐ|pron.|there
+那儿|nàr|pron.|there (spoken)
+那些|nàxiē|pron.|those
+男|nán|adj.|male
+男朋友|nánpéngyou|n.|boyfriend
+呢|ne|part.|(asks "and you?" or "what about ...?")
+能|néng|v.|can, be able to
+你|nǐ|pron.|you
+你好|nǐ hǎo|phr.|hello
+你们|nǐmen|pron.|you (plural)
+年|nián|n./m.|year
+您|nín|pron.|you (polite)
+牛奶|niúnǎi|n.|milk
+女|nǚ|adj.|female
+女儿|nǚ'ér|n.|daughter
+女朋友|nǚpéngyou|n.|girlfriend
+女士|nǚshì|n.|Ms; lady
+朋友|péngyou|n.|friend
+便宜|piányi|adj.|cheap
+漂亮|piàoliang|adj.|pretty, beautiful
+苹果|píngguǒ|n.|apple
+七|qī|num.|seven
+起床|qǐchuáng|v.|get up, get out of bed
+千|qiān|num.|thousand
+前|qián|n.|front; before, ago
+钱|qián|n.|money
+请|qǐng|v.|please; invite, treat
+请问|qǐngwèn|phr.|excuse me, may I ask
+去|qù|v.|go
+去年|qùnián|n.|last year
+热|rè|adj.|hot
+人|rén|n.|person, people
+认识|rènshi|v.|know (a person), recognise
+日|rì|m.|day (in written dates)
+三|sān|num.|three
+商店|shāngdiàn|n.|shop, store
+上|shàng|n./v.|on, above; go up; attend
+上班|shàngbān|v.|go to work
+上课|shàngkè|v.|go to class, have class
+上午|shàngwǔ|n.|morning (before noon)
+上学|shàngxué|v.|go to school
+少|shǎo|adj.|few, little
+谁|shéi|pron.|who
+什么|shénme|pron.|what
+生病|shēngbìng|v.|get sick, be ill
+十|shí|num.|ten
+时候|shíhou|n.|time, moment (when)
+时间|shíjiān|n.|time (amount of)
+事|shì|n.|matter, thing (to do)
+是|shì|v.|be (am, is, are)
+手机|shǒujī|n.|mobile phone
+书|shū|n.|book
+书店|shūdiàn|n.|bookshop
+水|shuǐ|n.|water
+水果|shuǐguǒ|n.|fruit
+睡|shuì|v.|sleep
+睡觉|shuìjiào|v.|go to bed, sleep
+说|shuō|v.|say, speak
+说话|shuōhuà|v.|talk, speak
+四|sì|num.|four
+岁|suì|m.|years old
+他|tā|pron.|he, him
+它|tā|pron.|it
+她|tā|pron.|she, her
+他们|tāmen|pron.|they, them
+它们|tāmen|pron.|they, them (things, animals)
+她们|tāmen|pron.|they, them (all female)
+太|tài|adv.|too (much); so, extremely
+天|tiān|n./m.|day; sky
+天气|tiānqì|n.|weather
+听|tīng|v.|listen
+听见|tīngjiàn|v.|hear
+同学|tóngxué|n.|classmate
+外|wài|n.|out, outside
+外边|wàibian|n.|outside
+玩|wán|v.|play, have fun
+晚|wǎn|adj.|late
+晚饭|wǎnfàn|n.|dinner
+晚上|wǎnshang|n.|evening, night
+喂|wèi|interj.|hello (on the phone)
+问|wèn|v.|ask
+问题|wèntí|n.|question; problem
+我|wǒ|pron.|I, me
+我们|wǒmen|pron.|we, us
+五|wǔ|num.|five
+午饭|wǔfàn|n.|lunch
+喜欢|xǐhuan|v.|like
+下|xià|n./v./m.|under, below; next; go down, get off
+下雨|xià yǔ|phr.|rain (is falling)
+下班|xiàbān|v.|finish work
+下课|xiàkè|v.|finish class
+下午|xiàwǔ|n.|afternoon
+先生|xiānsheng|n.|Mr; gentleman, sir
+现在|xiànzài|n.|now
+想|xiǎng|v.|would like to, want; think; miss
+小|xiǎo|adj.|small, little (size)
+小朋友|xiǎopéngyǒu|n.|child (friendly way to say it)
+小时|xiǎoshí|n.|hour
+小学|xiǎoxué|n.|primary school
+小学生|xiǎoxuéshēng|n.|primary school pupil
+些|xiē|m.|some, a few
+写|xiě|v.|write
+谢谢|xièxie|v.|thank you
+新|xīn|adj.|new
+星期|xīngqī|n.|week
+星期日|xīngqīrì|n.|Sunday (more formal)
+星期天|xīngqītiān|n.|Sunday
+休息|xiūxi|v.|rest, take a break
+学|xué|v.|learn, study
+学生|xuéshēng|n.|student
+学习|xuéxí|v.|study, learn
+学校|xuéxiào|n.|school
+雪|xuě|n.|snow
+要|yào|v.|want; need to; be going to
+也|yě|adv.|also, too
+一|yī|num.|one
+衣服|yīfu|n.|clothes
+医生|yīshēng|n.|doctor
+医院|yīyuàn|n.|hospital
+一半|yíbàn|num.|half (of something)
+一下|yíxià|num.-m.|(after a verb: do it briefly), a bit
+椅子|yǐzi|n.|chair
+一点儿|yìdiǎnr|num.-m.|a little, a bit
+一些|yìxiē|num.-m.|some, a few
+有|yǒu|v.|have; there is
+有的|yǒude|pron.|some (of them)
+有点儿|yǒudiǎnr|adv.|a bit (often unwelcome), somewhat
+有些|yǒuxiē|pron.|some
+雨|yǔ|n.|rain
+元|yuán|m.|yuan (written)
+月|yuè|n.|month; moon
+再|zài|adv.|again; then
+在|zài|v./prep./adv.|be at; in, at; (action in progress)
+再见|zàijiàn|phr.|goodbye
+早|zǎo|adj.|early
+早饭|zǎofàn|n.|breakfast
+早上|zǎoshang|n.|early morning, morning
+怎么|zěnme|pron.|how (to do something)
+怎么样|zěnmeyàng|pron.|how is it, how about
+找|zhǎo|v.|look for
+这|zhè|pron.|this
+这边|zhèbiān|pron.|over here, here
+这个|zhège|pron.|this one
+这里|zhèlǐ|pron.|here
+这儿|zhèr|pron.|here (spoken)
+这些|zhèxiē|pron.|these
+真|zhēn|adv.|really, truly
+正在|zhèngzài|adv.|in the middle of (doing)
+只|zhī|m.|(for most animals)
+知道|zhīdào|v.|know (a fact)
+中国|Zhōngguó|n.|China
+中文|Zhōngwén|n.|Chinese language
+中午|zhōngwǔ|n.|noon, midday
+中学|zhōngxué|n.|secondary school
+中学生|zhōngxuéshēng|n.|secondary school student
+住|zhù|v.|live (somewhere), stay
+桌子|zhuōzi|n.|table, desk
+字|zì|n.|character, written word
+昨天|zuótiān|n.|yesterday
+坐|zuò|v.|sit; travel by
+做|zuò|v.|do, make
+做饭|zuò fàn|phr.|cook a meal
+`;
+
+// Handy radicals for the HSK 2 words. [radical, pinyin name, meaning, memory tip, characters that use it]
+const RADICALS = [
+["亻","rén","person","The 'standing person'. Characters about people and what they do.","位但体候什你们"],
+["氵","shuǐ","water","Three drops of water. Liquids, swimming, washing.","洗游泳酒没汉"],
+["扌","shǒu","hand","A hand. Actions you do with your hands.","打接拿找"],
+["口","kǒu","mouth","An open mouth. Eating, speaking, sounds and particles.","啊咖啡叫吃喝"],
+["讠","yán","speech","Words coming out. Speaking, telling, words, tests.","让词试记诉说"],
+["女","nǚ","woman","A kneeling woman. Female family members and some names.","奶妻姓好她"],
+["木","mù","tree, wood","A tree with roots. Things made of wood or built.","机楼样本校"],
+["艹","cǎo","grass, plant","Sprouting grass on top. Plants, flowers, herbal medicine, tea.","花药茶"],
+["辶","chuò","walk, movement","A foot walking along a road. Going, distance, near and far.","这还过远近进送道"],
+["⻊","zú","foot","A foot on the left. Running, kicking, jumping, roads.","跑踢路跳跟"],
+["日","rì","sun, day","The sun. Weather, time and brightness.","晴时是明"],
+["钅","jīn","metal, gold","Metal. Iron, money and (oddly) 'wrong' 错.","错铁"],
+["饣","shí","food","Food. Meals and places that serve them.","饭馆"],
+["纟","sī","silk, thread","Twisted silk. Colours of cloth, threads that link (介绍, 给).","绍绿经给红"],
+["宀","mián","roof","A roof. Rooms, houses, being complete inside.","室完家"],
+["忄","xīn","heart (side)","The heart standing up on the left. Feelings and moods.","快慢"],
+["心","xīn","heart","The heart at the bottom. Thinking, meaning, forgetting.","意思忘"],
+["门","mén","door","A double door. Doors, gaps and rooms.","门间"],
+["目","mù","eye","An eye turned on its side. Eyes and looking.","睛眼"],
+["疒","nè","sickness","A sickbed. Pain and illness.","疼"],
+["鸟","niǎo","bird","A bird. Birds and poultry (烤鸭!).","鸟鸭"],
+["王","yù","jade","Jade (玉 without its dot when on the left). Balls and precious things.","球班"],
+["衤","yī","clothing","Clothing (衣). Trousers, shirts, socks.","裤"],
+["页","yè","head, page","A head. Faces, questions and topics.","颜题"],
+["⺮","zhú","bamboo","Bamboo leaves on top. Pens, baskets and lists.","笔笑篮等"],
+["土","tǔ","earth","Soil. Ground, places and things that break down.","地坏场"],
+["广","guǎng","shelter","A building with one wall. Shops and beds indoors.","店床"],
+["力","lì","strength","A strong arm. Moving and men working the fields.","动男"],
+["子","zǐ","child","A baby. Children and studying.","孩子学"],
+["刂","dāo","knife","A knife on the right. Cutting off, separating.","别前"],
+["火","huǒ","fire","Fire. Roasting and cooking (烤鸭).","烤"],
+["灬","huǒ","fire (bottom)","Four flames under a character. Dots, heat.","点"]
+];
+
+</script>
+<script>
+// ---------- state ----------
+const KEY='hsk2course_trainer_v1';
+let S={srs:{},sel:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],hist:[],gram:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+const V=VOCAB_RAW.map((r,i)=>({id:i,w:r[0],py:r[1],pos:r[2],en:r[3],ls:r[4],star:!!r[5]}));
+// The user's own words live in S.words and join V. MINE is the pseudo-lesson for words not tied to a book lesson.
+const MINE=99;
+S.words=Array.isArray(S.words)?S.words:[];
+const toV=c=>({id:c.id,w:c.w,py:c.py,pos:c.pos,en:c.en,ls:[c.l],star:false,mine:true});
+const H1=98; // pseudo-lesson for the HSK 1 words
+HSK1_RAW.trim().split('\n').forEach((r,i)=>{const [w,py,pos,en]=r.split('|');V.push({id:'h1-'+(i+1),w,py,pos,en,ls:[H1],star:false,lv:1})});
+S.words.forEach(c=>V.push(toV(c)));
+const hasMine=()=>S.words.some(c=>c.l===MINE);
+const lname=n=>n===MINE?'My words':n===H1?'HSK 1':'L'+n;
+const GP=[];Object.keys(GRAMMAR).forEach(l=>GRAMMAR[l].forEach((g,i)=>GP.push(Object.assign({l:+l,id:l+'-'+i},g))));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a};
+const pick=(a,n)=>shuf(a).slice(0,n);
+const plain=t=>t.replace(/\//g,'');
+const DAY=864e5, INT=[0,1,2,4,8,16,32];
+
+function selWords(){return V.filter(v=>v.ls.some(l=>S.sel.includes(l)))}
+function selGram(){return GP.filter(g=>S.sel.includes(g.l))}
+function box(v){return (S.srs[v.id]||{b:0}).b}
+function due(v){const r=S.srs[v.id];return !r||r.d<=Date.now()}
+function grade(v,q){ // q: 0 again,1 hard,2 good,3 easy
+ const r=S.srs[v.id]||{b:0,d:0};
+ if(q===0)r.b=0;else if(q===1)r.b=Math.max(1,r.b);else r.b=Math.min(6,r.b+(q===3?2:1));
+ r.d=Date.now()+(q===0?60e3:INT[r.b]*DAY);S.srs[v.id]=r;save();}
+function mark(v,right){grade(v,right?2:0)}
+
+// ---------- speech ----------
+let zhVoice=null;
+function loadVoices(){const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+// SND holds the user's own audio: 'w:<word>' for pronunciations, 'fx:<name>' for game sounds.
+const SND={};let curA=null;
+function say(t){const p=plain(t),s=SND['w:'+p];if(curA){curA.pause();curA=null}if('speechSynthesis' in window)speechSynthesis.cancel();
+ if(!s)return tts(p);
+ const a=curA=new Audio(s.url);a.playbackRate=+$('#rate').value/.8;a.play().catch(()=>{if(curA===a)tts(p)})}
+function tts(t){if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=+$('#rate').value;speechSynthesis.speak(u)}
+const spk=t=>`<button class="spk" title="Listen" data-say="${esc(t)}">🔊</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say)}});
+
+// A sentence with its pinyin underneath. html is an optional marked-up version of the same sentence.
+const SENT=Object.fromEntries(SENT_RAW.trim().split('\n').map(r=>r.split('|')));
+const sent=(t,html)=>{const p=plain(t);return `<span class="sent"><span class="hz">${html||p}</span>${SENT[p]?`<span class="spy">${esc(SENT[p])}</span>`:''}</span>`};
+
+// ---------- lesson filter ----------
+function drawChips(){$('#lessonChips').innerHTML=`<button class="chip ${S.sel.includes(H1)?'on':''}" data-l="${H1}">HSK 1</button>`+LESSONS.map(l=>`<button class="chip ${S.sel.includes(l.n)?'on':''}" data-l="${l.n}">${l.n}</button>`).join('')+(hasMine()?`<button class="chip ${S.sel.includes(MINE)?'on':''}" data-l="${MINE}">My words</button>`:'')}
+$('#lessonChips').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const n=+b.dataset.l;S.sel=S.sel.includes(n)?S.sel.filter(x=>x!==n):[...S.sel,n].sort((a,b)=>a-b);save();drawChips();render()};
+$('#selAll').onclick=()=>{S.sel=LESSONS.map(l=>l.n).concat(H1,hasMine()?MINE:[]);save();drawChips();render()};
+$('#selNone').onclick=()=>{S.sel=[];save();drawChips();render()};
+
+// ---------- nav ----------
+const TABS=[['today','Today'],['lessons','Lessons'],['words','Word list'],['cards','Flashcards'],['quiz','Vocab quiz'],['listen','Listening'],['grammar','Grammar'],['build','Sentence builder'],['exam','Mock exam'],['games','Games'],['radicals','Radicals'],['badges','Badges'],['progress','Progress']];
+let tab='today', sub=null;
+$('#nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;sub=null;render()}};
+$('#gear').onclick=()=>{tab='settings';sub=null;render()};
+function render(){stopRec(true);document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ $('#filterCard').classList.toggle('hide',tab==='lessons'&&sub!==null||['progress','today','badges','radicals','settings','words'].includes(tab));
+ ({today:vToday,games:vGames,radicals:vRadicals,badges:vBadges,lessons:vLessons,words:vWords,cards:vCards,quiz:vQuiz,listen:vListen,grammar:vGrammar,build:vBuild,exam:vExam,progress:vProgress,settings:vSettings})[tab]();window.scrollTo(0,0)}
+const need=(n=4)=>{const k=selWords().length;if(k<n){$('#view').innerHTML=`<div class="card">${k?`You have only ${k} word${k>1?'s':''} selected and this needs at least ${n}. Pick another lesson above, or add more words in Settings.`:'Pick at least one lesson above to start.'}</div>`;return true}return false};
+
+// ---------- Lessons ----------
+function lessonPct(n){const ws=V.filter(v=>v.ls.includes(n)&&(n===MINE||!v.mine));return Math.round(100*ws.filter(v=>box(v)>=3).length/ws.length)}
+function vLessons(){
+ if(sub){return vLessonDetail(sub)}
+ $('#view').innerHTML=`<p class="mut sm">Tap a lesson for its words, grammar points and goals. Chips above choose which lessons the drills use.</p><div class="grid"><div class="card lesson" data-n="${H1}"><div class="num">HSK 1</div><div class="t">All HSK 1 words</div><div class="sm mut">The 300 words that come before this course. Tap to open the list.</div><div class="bar"><i style="width:${lessonPct(H1)}%"></i></div><div class="sm mut" style="margin-top:4px">${lessonPct(H1)}% of words learned</div></div>${LESSONS.map(l=>`<div class="card lesson" data-n="${l.n}"><div class="num">LESSON ${l.n}</div><div class="t hz">${l.zh}</div><div class="sm mut">${esc(l.en)}</div><div class="bar"><i style="width:${lessonPct(l.n)}%"></i></div><div class="sm mut" style="margin-top:4px">${lessonPct(l.n)}% of words learned</div></div>`).join('')}${hasMine()?`<div class="card lesson" data-n="${MINE}"><div class="num">MY WORDS</div><div class="t">Words you added</div><div class="sm mut">${S.words.filter(c=>c.l===MINE).length} in this list. Tap to manage them in Settings.</div><div class="bar"><i style="width:${lessonPct(MINE)}%"></i></div><div class="sm mut" style="margin-top:4px">${lessonPct(MINE)}% of words learned</div></div>`:''}</div>`;
+ document.querySelectorAll('.lesson').forEach(c=>c.onclick=()=>{const n=+c.dataset.n;if(n===MINE)tab='settings';else if(n===H1){tab='words';listF='h1';listQ=''}else sub=n;render()})}
+function vLessonDetail(n){const l=LESSONS[n-1];const ws=V.filter(v=>v.ls.includes(n));
+ $('#view').innerHTML=`<span class="back" id="bk">← All lessons</span>
+ <div class="card"><div class="num pill">Lesson ${n}</div><h2 class="hz" style="margin:8px 0 2px">${l.zh} ${spk(l.zh)}</h2><div class="mut">${esc(l.py)}</div><div style="margin-top:4px"><b>${esc(l.en)}</b></div><p>${esc(l.sum)}</p>
+ <b class="sm">By the end you should be able to:</b><ul>${l.can.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+ <div class="row"><button class="btn pri" id="goC">Flashcards for this lesson</button><button class="btn" id="goQ">Quiz this lesson</button></div></div>
+ <div class="card"><h3 style="margin-top:0">New words (${ws.length})</h3><table><tr><th>Word</th><th>Pinyin</th><th></th><th>Meaning</th></tr>${ws.map(v=>`<tr><td class="w">${v.w}${v.star?'<span class="star">★</span>':''}${v.mine?' <span class="pill">mine</span>':''}</td><td>${v.py}</td><td>${spk(v.w)}</td><td><span class="mut sm">${v.pos}</span> ${esc(v.en)}</td></tr>`).join('')}</table><p class="sm mut">★ = beyond the HSK 2 syllabus (in the book but less likely on the exam).</p></div>
+ <div class="card"><h3 style="margin-top:0">Grammar points</h3>${GRAMMAR[n].map(gHTML).join('')}</div>`;
+ $('#bk').onclick=()=>{sub=null;render()};
+ $('#goC').onclick=()=>{S.sel=[n];save();drawChips();tab='cards';render()};
+ $('#goQ').onclick=()=>{S.sel=[n];save();drawChips();tab='quiz';render()}}
+function gHTML(g){return `<div class="gp"><h3 class="hz">${esc(g.t)}</h3><div class="struct">${esc(g.s)}</div><div>${esc(g.e)}</div>${g.ex.map(x=>`<div class="ex">${sent(x[0])}${spk(x[0])}<div class="sm mut">${esc(x[1])}</div></div>`).join('')}</div>`}
+
+// ---------- Word list ----------
+let listF='all',listQ='';
+const LISTS={all:['All',()=>true,()=>[...LESSONS.map(l=>l.n),H1,...(hasMine()?[MINE]:[])]],h1:['HSK 1',v=>v.lv===1,()=>[H1]],h2:['HSK 2',v=>!v.lv&&!v.mine,()=>LESSONS.map(l=>l.n)],mine:['My words',v=>v.mine,()=>[...new Set(S.words.map(c=>c.l))]]};
+function vWords(){if(listF==='mine'&&!S.words.length)listF='all';
+ const all=[...V.filter(LISTS.h1[1]),...V.filter(LISTS.h2[1]),...V.filter(LISTS.mine[1])],keys=Object.keys(LISTS).filter(k=>k!=='mine'||S.words.length);
+ $('#view').innerHTML=`<div class="card"><div class="chips" id="lf">${keys.map(k=>`<button class="chip ${k===listF?'on':''}" data-f="${k}">${LISTS[k][0]} (${all.filter(LISTS[k][1]).length})</button>`).join('')}</div>
+ <input class="txt" id="lq" style="margin-top:10px" placeholder="Search Chinese, pinyin or English" aria-label="Search the word list" autocomplete="off">
+ <div class="row" style="margin-top:10px"><button class="btn pri" id="goC">Flashcards for ${listF==='all'?'all words':LISTS[listF][0]}</button><button class="btn" id="goQ">Quiz</button><span class="sm mut" id="lc" role="status"></span></div></div>
+ <div class="card"><table><thead><tr><th>Word</th><th>Pinyin</th><th></th><th>Meaning</th></tr></thead><tbody id="lb"></tbody></table></div>`;
+ const draw=()=>{const q=listQ.trim().toLowerCase(),b=bare(q);const ws=all.filter(LISTS[listF][1]).filter(v=>!q||v.w.includes(q)||b&&bare(v.py).includes(b)||v.en.toLowerCase().includes(q));
+  $('#lc').textContent=q?`${ws.length} found`:`${ws.length} words`;
+  $('#lb').innerHTML=ws.map(v=>`<tr><td class="w">${v.w}${v.star?'<span class="star">★</span>':''}</td><td>${v.py}</td><td>${spk(v.w)}</td><td><span class="mut sm">${v.pos}</span> ${esc(v.en)}${listF==='h1'?'':` <span class="mut sm">· ${v.ls.map(lname).join(', ')}</span>`}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No matching word. You can add your own in Settings.</td></tr>'};
+ $('#lq').value=listQ;$('#lq').oninput=e=>{listQ=e.target.value;draw()};
+ $('#lf').onclick=e=>{const b=e.target.closest('[data-f]');if(b){listF=b.dataset.f;vWords()}};
+ const drill=t=>{S.sel=LISTS[listF][2]();save();drawChips();tab=t;render()};
+ $('#goC').onclick=()=>drill('cards');$('#goQ').onclick=()=>drill('quiz');draw()}
+
+// ---------- Flashcards (spaced repetition) ----------
+let fcQ=[],fcI=0,fcFlip=false,fcMode='zh';
+function vCards(){if(need(1))return;
+ const ws=selWords(),dueW=ws.filter(due);
+ fcQ=shuf(dueW.length?dueW:ws).sort((a,b)=>box(a)-box(b));fcI=0;fcFlip=false;
+ $('#view').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="sm mut"><b>${dueW.length}</b> due of ${ws.length} words${dueW.length?'':' (none due, reviewing all)'}</span>
+ <label class="sm">Front: <select id="fm"><option value="zh">Chinese</option><option value="en">English</option><option value="audio">Audio only</option></select></label></div>
+ <div class="card fc" id="fc"></div><div class="rate hide" id="rt"><button class="btn" data-q="0" style="border-color:var(--bad)">Again</button><button class="btn" data-q="1">Hard</button><button class="btn" data-q="2" style="border-color:var(--ok)">Good</button><button class="btn" data-q="3">Easy</button></div>
+ <p class="sm mut">Tap the card (or press Space) to flip, then rate yourself (keys 1–4). Words you miss come back sooner.</p>`;
+ $('#fm').value=fcMode;$('#fm').onchange=e=>{fcMode=e.target.value;fcFlip=false;drawFc()};
+ $('#fc').onclick=()=>{fcFlip=!fcFlip;drawFc()};
+ $('#rt').onclick=e=>{const b=e.target.closest('[data-q]');if(b)rateFc(+b.dataset.q)};drawFc()}
+function drawFc(){const v=fcQ[fcI];const el=$('#fc');if(!el)return;
+ if(!v){el.innerHTML='<div class="big">🎉</div><div class="en">Session done!</div><button class="btn pri" style="margin-top:12px" id="again">Another round</button>';$('#rt').classList.add('hide');$('#again').onclick=e=>{e.stopPropagation();vCards()};return}
+ const front=fcMode==='zh'?`<div class="big hz">${v.w}</div>`:fcMode==='en'?`<div class="en">${esc(v.en)}</div><div class="pos">${v.pos}</div>`:`<div class="big">🔊</div><div class="mut sm">Listen and recall</div>`;
+ if(fcMode==='audio'&&!fcFlip)say(v.w);
+ el.innerHTML=`<div class="sm mut" style="position:absolute;margin-top:-210px">${fcI+1} / ${fcQ.length} · ${v.ls.map(lname).join(', ')}</div>`+(fcFlip?`<div class="big hz">${v.w}${v.star?'<span class="star">★</span>':''}</div><div class="py">${v.py} ${spk(v.w)}</div><div class="en">${esc(v.en)}</div><div class="pos">${v.pos}</div>`:front);
+ $('#rt').classList.toggle('hide',!fcFlip);if(fcFlip&&fcMode==='zh')say(v.w)}
+function rateFc(q){const v=fcQ[fcI];if(!v)return;grade(v,q);bump('cards');if(q>0){tone([700+q*80],.06)}addXP(q?5:2);if(q===0)fcQ.splice(Math.min(fcQ.length,fcI+4),0,v);fcI++;fcFlip=false;drawFc()}
+document.addEventListener('keydown',e=>{if(tab!=='cards'||!$('#fc'))return;if(e.code==='Space'){e.preventDefault();fcFlip=!fcFlip;drawFc()}else if(fcFlip&&'1234'.includes(e.key))rateFc(+e.key-1)});
+
+// ---------- generic MC runner ----------
+function runMC(qs,opt){let i=0,score=0,wrong=[];const host=$('#view');
+ function show(){const q=qs[i];if(!q)return end();
+  host.innerHTML=`<div class="row" style="justify-content:space-between"><span class="pill">${opt.title}</span><span class="sm mut">${i+1} / ${qs.length} · ${score} correct</span></div>
+  <div class="card"><div class="q">${q.prompt}</div><div class="opts">${q.opts.map((o,k)=>`<button class="opt ${q.hzOpts?'hzopt':''}" data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+  if(q.audio)setTimeout(()=>say(q.audio),250);
+  host.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(host.dataset.done==='1')return;host.dataset.done='1';const k=+b.dataset.k,ok=k===q.ans;
+   host.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.k===q.ans)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   if(ok)score++;else wrong.push(q);if(q.v)mark(q.v,ok);onAnswer(ok,q.g?'grammar':q.audio?'listen':(opt.kind||'vocab'));if(q.g){S.gram[q.g]=S.gram[q.g]||{r:0,n:0};S.gram[q.g].n++;if(ok)S.gram[q.g].r++;save()}
+   $('#fb').innerHTML=(ok?'<b style="color:var(--ok)">Correct!</b> ':'<b style="color:var(--bad)">Not quite.</b> ')+(q.explain||'')+` <button class="btn pri" id="nx" style="margin-left:8px">Next →</button>`;
+   $('#nx').onclick=()=>{i++;host.dataset.done='0';show()};$('#nx').focus()});}
+ function end(){const pct=Math.round(100*score/qs.length);S.hist.push({t:Date.now(),k:opt.title,s:score,n:qs.length});if(pct===100&&qs.length>=10){S.best.perfect=1;confetti()}if(opt.title==='Mock exam'){bump('exam');if(pct>=80&&qs.length>=40)S.best.exam80=1;addXP(score*2,'exam bonus')}else addXP(Math.round(score*pct/100),'quiz bonus');save();checkBadges();
+  host.innerHTML=`<div class="card" style="text-align:center"><div class="stat">${score} / ${qs.length}</div><div class="mut">${pct}% · ${pct>=80?'Great work, exam ready on this set!':pct>=60?'Getting there. Review the misses below.':'Keep drilling these lessons.'}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="re">Try again</button></div></div>
+  ${wrong.length?`<div class="card"><h3 style="margin-top:0">Review</h3>${wrong.map(q=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${q.review||q.prompt}</div>`).join('')}</div>`:''}`;
+  $('#re').onclick=opt.again}
+ host.dataset.done='0';show()}
+document.addEventListener('keydown',e=>{const n=$('#nx');if(n&&e.key==='Enter'){n.click();return}if(/^[1-4]$/.test(e.key)&&tab!=='cards'){const b=document.querySelectorAll('.opt')[+e.key-1];if(b&&$('#view').dataset.done!=='1')b.click()}});
+
+// Two words clash if a question about one could fairly be answered with the other (same word, sound or meaning).
+const senses=v=>v.en.toLowerCase().replace(/\([^)]*\)/g,'').split(/[;,]/).map(s=>s.trim()).filter(Boolean);
+const clash=(a,b)=>{if(a.w===b.w||a.py===b.py||a.en===b.en)return true;const s=senses(b);return senses(a).some(x=>s.includes(x))};
+function pickDistinct(ws,n){const out=[],rest=[];shuf(ws).forEach(v=>(out.some(o=>clash(o,v))?rest:out).push(v));return out.concat(rest).slice(0,n)}
+function distract(v,pool,field,n=3){const c=shuf(pool.filter(x=>x.id!==v.id&&!clash(x,v)));const out=[];for(const x of c){if(!out.some(o=>o[field]===x[field]))out.push(x);if(out.length===n)break}return out}
+function vocabQ(v,type){const pool=V.filter(x=>x.lv===v.lv&&(x.pos!=='prop.'||v.pos==='prop.'));const d=distract(v,pool,type==='py'?'py':type==='en2zh'?'w':'en');const all=shuf([v,...d]);
+ const rev=`<span class="hz" style="font-size:20px">${v.w}</span> ${v.py} = ${esc(v.en)}`;
+ if(type==='zh2en')return{v,prompt:`<span class="hz">${v.w}</span> ${spk(v.w)}<div class="sm mut">What does it mean?</div>`,opts:all.map(x=>esc(x.en)),ans:all.indexOf(v),explain:`${v.py}`,review:rev};
+ if(type==='en2zh')return{v,prompt:`${esc(v.en)} <span class="sm mut">(${v.pos})</span><div class="sm mut">Pick the Chinese</div>`,opts:all.map(x=>x.w),hzOpts:1,ans:all.indexOf(v),explain:`${v.w} ${v.py}`,review:rev};
+ if(type==='py')return{v,prompt:`<span class="hz">${v.w}</span><div class="sm mut">Pick the right pinyin (watch the tones)</div>`,opts:all.map(x=>x.py),ans:all.indexOf(v),explain:esc(v.en),review:rev};
+ if(type==='audio')return{v,audio:v.w,prompt:`<button class="btn" data-say="${esc(v.w)}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">What did you hear?</div>`,opts:all.map(x=>esc(x.en)),ans:all.indexOf(v),explain:`${v.w} ${v.py}`,review:rev};
+ if(type==='audiozh')return{v,audio:v.w,prompt:`<button class="btn" data-say="${esc(v.w)}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">Which word did you hear?</div>`,opts:all.map(x=>x.w),hzOpts:1,ans:all.indexOf(v),explain:`${v.py}, ${esc(v.en)}`,review:rev}}
+function gramQ(g,q){const opts=q[1].map((o,k)=>({o,k}));const s=shuf(opts);const correct=q[1][0];
+ const blank=q[0].includes('＿'),full=sent(blank?q[0].replace('＿',correct):correct,blank?q[0].replace('＿',`<u>${correct}</u>`):'');
+ return{g:g.id,prompt:`<div class="sm mut">${esc(g.t)}</div><span class="hz" style="font-size:24px">${q[0].replace('＿','<b style="color:var(--acc)">＿＿</b>')}</span><div class="sm mut">${esc(q[2])}</div>`,opts:s.map(x=>x.o),hzOpts:1,ans:s.findIndex(x=>x.k===0),explain:`${full} <span class="sm mut">${esc(g.s)}</span>`,review:`${full}<div class="sm mut">${esc(q[2])} · L${g.l} ${esc(g.t)}</div>`}}
+
+// ---------- Vocab quiz ----------
+function vQuiz(){if(need())return;
+ $('#view').innerHTML=`<div class="card"><h3 style="margin-top:0">Vocabulary quiz</h3><div class="row"><label>Type <select id="qt"><option value="mix">Mixed</option><option value="zh2en">Chinese → English</option><option value="en2zh">English → Chinese</option><option value="py">Chinese → Pinyin (tones)</option></select></label>
+ <label>Questions <select id="qn"><option>10</option><option selected>20</option><option>40</option><option value="999">All selected</option></select></label>
+ <label><input type="checkbox" id="weak"> Weakest words first</label><button class="btn pri" id="go">Start</button></div><p class="sm mut">Keys 1–4 answer, Enter goes next.</p></div>`;
+ $('#go').onclick=()=>{const t=$('#qt').value,n=+$('#qn').value;let ws=selWords();ws=$('#weak').checked?shuf(ws).sort((a,b)=>box(a)-box(b)).slice(0,n):pick(ws,n);
+  const types=['zh2en','en2zh','py'];const qs=ws.map(v=>vocabQ(v,t==='mix'?types[Math.floor(Math.random()*3)]:t));runMC(qs,{title:'Vocab quiz',again:vQuiz})}}
+
+// ---------- Listening ----------
+function vListen(){if(need())return;
+ $('#view').innerHTML=`<div class="card"><h3 style="margin-top:0">Listening practice</h3><p class="mut sm">Uses your own recordings where you've added them in Settings, and your device's Chinese voice for the rest. ${zhVoice?'Chinese voice found ✓':'If you hear English, install a Chinese (zh-CN) voice in your system speech settings.'}</p>
+ <div class="row"><label>Drill <select id="lt"><option value="audio">Hear a word → pick the meaning</option><option value="audiozh">Hear a word → pick the characters</option><option value="sent">Hear a sentence → pick the meaning</option></select></label>
+ <label>Questions <select id="ln"><option>10</option><option selected>20</option><option>30</option></select></label><button class="btn pri" id="go">Start</button></div></div>`;
+ $('#go').onclick=()=>{const t=$('#lt').value,n=+$('#ln').value;
+  if(t==='sent'){const ex=[];selGram().forEach(g=>g.ex.forEach(x=>ex.push({g,x})));if(ex.length<4){$('#go').textContent='Pick more lessons first';return}
+   const qs=pick(ex,n).map(({g,x})=>{const d=pick(ex.filter(e=>e.x!==x),3).map(e=>e.x[1]);const all=shuf([x[1],...d]);
+    return{audio:x[0],prompt:`<button class="btn" data-say="${esc(x[0])}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">What does the sentence mean?</div>`,opts:all.map(esc),ans:all.indexOf(x[1]),explain:sent(x[0]),review:`${sent(x[0])}<div class="sm mut">${esc(x[1])}</div>`}});
+   runMC(qs,{title:'Sentence listening',again:vListen});return}
+  runMC(pick(selWords().filter(v=>v.pos!=='prop.'),n).map(v=>vocabQ(v,t)),{title:'Listening',again:vListen})}}
+
+// ---------- Grammar ----------
+function vGrammar(){const gs=selGram();if(!gs.length){$('#view').innerHTML='<div class="card">Pick at least one numbered lesson above. HSK 1 and your own words have no grammar points here.</div>';return}
+ $('#view').innerHTML=`<div class="card row" style="justify-content:space-between"><span><b>${gs.length}</b> grammar points in selected lessons</span><button class="btn pri" id="gq">Grammar quiz</button></div>
+ ${S.sel.filter(n=>GRAMMAR[n]).map(n=>`<div class="card"><span class="pill">Lesson ${n}</span> <span class="hz">${LESSONS[n-1].zh}</span>${GRAMMAR[n].map(gHTML).join('')}</div>`).join('')}`;
+ $('#gq').onclick=()=>{const qs=[];gs.forEach(g=>g.q.forEach(q=>qs.push(gramQ(g,q))));runMC(shuf(qs),{title:'Grammar quiz',kind:'grammar',again:vGrammar})}}
+
+// ---------- Sentence builder ----------
+function vBuild(){const ex=[];selGram().forEach(g=>g.ex.forEach(x=>ex.push({g,x})));if(!ex.length){$('#view').innerHTML='<div class="card">Pick at least one numbered lesson above. HSK 1 and your own words have no sentences here.</div>';return}
+ let list=shuf(ex),i=0,score=0;
+ function show(){const it=list[i];if(!it){$('#view').innerHTML=`<div class="card" style="text-align:center"><div class="stat">${score} / ${list.length}</div><div class="mut">first-try correct</div><button class="btn pri" style="margin-top:10px" id="re">Again</button></div>`;$('#re').onclick=vBuild;return}
+  const toks=it.x[0].split('/');let punct='';const pm=toks[toks.length-1].match(/[。！？]$/);if(pm){punct=pm[0];toks[toks.length-1]=toks[toks.length-1].slice(0,-1)}let order=shuf(toks.map((t,k)=>({t,k})));if(order.every((o,k)=>o.k===k)&&toks.length>1)order.reverse();let built=[],tries=0;
+  $('#view').innerHTML=`<div class="row" style="justify-content:space-between"><span class="pill">Sentence builder</span><span class="sm mut">${i+1} / ${list.length}</span></div>
+  <div class="card"><div class="sm mut">${esc(it.g.t)} · <span class="struct" style="margin:0">${esc(it.g.s)}</span></div><p style="font-size:18px">${esc(it.x[1])}</p>
+  <div class="row" style="flex-wrap:nowrap"><div class="slot" id="ans" style="flex:1"></div><span class="hz" style="font-size:22px">${punct}</span></div><div class="chips" id="bank" style="margin-top:12px"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="clr">Clear</button><button class="btn pri" id="chk">Check</button><button class="btn" id="skip">Show answer</button></div><div class="fb" id="fb"></div></div>`;
+  function draw(){$('#ans').innerHTML=built.map((o,k)=>`<button class="tok" data-b="${k}">${o.t}</button>`).join('');$('#bank').innerHTML=order.map((o,k)=>`<button class="tok ${built.includes(o)?'used':''}" data-o="${k}">${o.t}</button>`).join('')}
+  $('#bank').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=order[+b.dataset.o];if(!built.includes(o)){built.push(o);draw()}};
+  $('#ans').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;built.splice(+b.dataset.b,1);draw()};
+  $('#clr').onclick=()=>{built=[];draw()};
+  const next=()=>{i++;show()};
+  $('#chk').onclick=()=>{if(built.length<toks.length){$('#fb').textContent='Use all the pieces first.';return}tries++;const s=built.map(o=>o.t).join('');
+   if(s===toks.join('')){if(tries===1)score++;bump('built');sfx.ok();addXP(tries===1?15:8,'sentence built');$('#fb').innerHTML=`<b style="color:var(--ok)">Correct!</b> ${sent(it.x[0])} ${spk(it.x[0])} <button class="btn pri" id="nx">Next →</button>`;say(it.x[0]);$('#nx').onclick=next}
+   else {sfx.bad();$('#fb').innerHTML='<b style="color:var(--bad)">Not yet.</b> Tap words in the answer to remove them and try again.'}};
+  $('#skip').onclick=()=>{$('#fb').innerHTML=`${sent(it.x[0])} ${spk(it.x[0])} <button class="btn pri" id="nx">Next →</button>`;$('#nx').onclick=next};
+  draw()}
+ show()}
+
+// ---------- Mock exam ----------
+function vExam(){if(need())return;
+ $('#view').innerHTML=`<div class="card"><h3 style="margin-top:0">Mock exam</h3><p>A timed mix across the lessons you've selected, roughly like the real HSK 2: listening, reading (vocab) and grammar.</p>
+ <div class="row"><label>Length <select id="en"><option value="20">Short (20 q, 15 min)</option><option value="40" selected>Standard (40 q, 30 min)</option><option value="60">Long (60 q, 45 min)</option></select></label><button class="btn pri" id="go">Start exam</button></div></div>
+ ${S.hist.filter(h=>h.k==='Mock exam').slice(-5).reverse().map(h=>`<div class="sm mut">${new Date(h.t).toLocaleDateString()} · ${h.s}/${h.n} (${Math.round(100*h.s/h.n)}%)</div>`).join('')}`;
+ $('#go').onclick=()=>{const n=+$('#en').value,ws=selWords().filter(v=>v.pos!=='prop.'),gs=selGram();
+  const nL=Math.round(n*.35),nG=Math.min(Math.round(n*.3),gs.reduce((a,g)=>a+g.q.length,0)),nV=n-nL-nG;
+  const gq=[];gs.forEach(g=>g.q.forEach(q=>gq.push(gramQ(g,q))));
+  const qs=[...pick(ws,nL).map(v=>vocabQ(v,Math.random()<.5?'audio':'audiozh')),...pick(ws,nV).map(v=>vocabQ(v,['zh2en','en2zh','py'][Math.floor(Math.random()*3)])),...pick(gq,nG)];
+  const mins=n*0.75;const endT=Date.now()+mins*60e3;
+  runMC(qs,{title:'Mock exam',again:vExam});
+  const tm=setInterval(()=>{const left=endT-Date.now();const p=document.querySelector('#view .pill');if(!p||tab!=='exam'){clearInterval(tm);return}
+   if(left<=0){clearInterval(tm);p.textContent='Time up! Finish the question you are on';return}p.textContent=`Mock exam · ${Math.floor(left/60e3)}:${String(Math.floor(left%60e3/1e3)).padStart(2,'0')} left`},1000)}}
+
+// ---------- Progress ----------
+function vProgress(){const learned=V.filter(v=>box(v)>=3).length,seen=V.filter(v=>S.srs[v.id]).length,dueN=V.filter(v=>S.srs[v.id]&&due(v)).length;
+ const gs=GP.map(g=>({g,r:S.gram[g.id]})).filter(x=>x.r).sort((a,b)=>a.r.r/a.r.n-b.r.r/b.r.n);
+ $('#view').innerHTML=`<div class="kpis"><div class="card"><div class="stat">${learned}</div><div class="sm mut">words learned (of ${V.length})</div></div><div class="card"><div class="stat">${seen}</div><div class="sm mut">words seen</div></div><div class="card"><div class="stat">${dueN}</div><div class="sm mut">reviews due now</div></div><div class="card"><div class="stat">${S.hist.length}</div><div class="sm mut">quizzes done</div></div></div>
+ <div class="card"><h3 style="margin-top:0">By lesson</h3><div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>HSK 1</b><span class="sm mut">${lessonPct(H1)}%</span></div><div class="bar" style="margin-top:4px"><i style="width:${lessonPct(H1)}%"></i></div></div>${LESSONS.map(l=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span><b>L${l.n}</b> <span class="hz">${l.zh}</span></span><span class="sm mut">${lessonPct(l.n)}%</span></div><div class="bar" style="margin-top:4px"><i style="width:${lessonPct(l.n)}%"></i></div></div>`).join('')}</div>
+ <div class="card"><h3 style="margin-top:0">Grammar to work on</h3>${gs.length?gs.slice(0,8).map(x=>`<div style="padding:4px 0">${Math.round(100*x.r.r/x.r.n)}% · <span class="hz">${esc(x.g.t)}</span> <span class="sm mut">L${x.g.l}</span></div>`).join(''):'<span class="mut">Do a grammar quiz to see this.</span>'}</div>
+ <div class="card"><h3 style="margin-top:0">Words you keep missing</h3>${V.filter(v=>S.srs[v.id]&&box(v)===0).slice(0,30).map(v=>`<span class="hz" style="font-size:18px;margin-right:10px">${v.w}</span>`).join('')||'<span class="mut">None yet.</span>'}</div>
+ <div class="card"><button class="btn" id="rs">Reset all progress</button> <span class="sm mut">Progress is saved in this browser only. Resetting keeps your own words and sounds.</span></div>`;
+ $('#rs').onclick=e=>{const b=e.target;if(b.dataset.c){S.srs={};S.hist=[];S.gram={};S.xp=0;S.days={};S.best={};S.badges={};S.tot={};save();hud();render()}else{b.dataset.c=1;b.textContent='Tap again to confirm reset';b.style.borderColor='var(--bad)'}}}
+
+// ================= GAME LAYER =================
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+S.xp=S.xp||0;S.days=S.days||{};S.best=S.best||{};S.badges=S.badges||{};S.tot=S.tot||{};S.goal=S.goal||150;S.mute=!!S.mute;
+let combo=0;
+const TITLES=['新手 Newbie','学生 Student','好学生 Good student','学霸 Top student','老手 Old hand','高手 Expert','大师 Master','汉语王 Chinese royalty','龙 Dragon'];
+const lvl=x=>Math.floor(Math.sqrt(x/40))+1, lvlXP=l=>40*(l-1)*(l-1);
+const title=l=>TITLES[Math.min(TITLES.length-1,Math.floor((l-1)/3))];
+function dayRec(){const k=today();S.days[k]=S.days[k]||{xp:0,c:{}};return S.days[k]}
+function streak(){let n=0,d=new Date();if(!(S.days[today()]||{}).xp)d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if((S.days[k]||{}).xp>0){n++;d.setDate(d.getDate()-1)}else break}return n}
+
+// ---- sound ----
+let AC=null;
+function tone(fs,dur=.09,type='sine',vol=.08){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur);t+=dur*.8})}catch(e){}}
+const FX_MAX=5000;let fxA=null,fxT=0;
+function fx(k,def){if(S.mute)return;const s=SND['fx:'+k];if(!s)return def();if(fxA)fxA.pause();clearTimeout(fxT);const a=fxA=new Audio(s.url);a.play().catch(()=>{if(fxA===a)def()});fxT=setTimeout(()=>a.pause(),FX_MAX)}
+const sfx={ok:()=>fx('ok',()=>tone([660+Math.min(combo,12)*40,990+Math.min(combo,12)*40])),bad:()=>fx('bad',()=>tone([220,160],.14,'triangle')),lvl:()=>fx('lvl',()=>tone([523,659,784,1047],.12,'square',.05)),badge:()=>fx('badge',()=>tone([784,988,1319],.12,'triangle')),quest:()=>fx('quest',()=>tone([587,880],.1,'triangle'))};
+
+// ---- toasts & confetti ----
+function toast(html,cls=''){const t=document.createElement('div');t.className='toast '+cls;t.innerHTML=html;$('#toasts').appendChild(t);setTimeout(()=>t.classList.add('out'),1900);setTimeout(()=>t.remove(),2400)}
+function confetti(n=90){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=document.createElement('canvas');c.className='confetti';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext('2d');
+ const cols=['#d9531e','#f2b134','#2f8a4c','#3b82f6','#e0115f'];const P=Array.from({length:n},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight/3,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,s:4+Math.random()*6,c:cols[Math.floor(Math.random()*5)],r:Math.random()*6}));
+ let f=0;(function run(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++f<110)requestAnimationFrame(run);else c.remove()})()}
+
+// ---- XP ----
+function addXP(n,why){const before=lvl(S.xp);S.xp+=n;const d=dayRec();const wasGoal=d.xp>=S.goal;d.xp+=n;save();
+ if(why)toast(`+${n} XP <span class="sm">${why}</span>`,'xp');
+ const after=lvl(S.xp);if(after>before){sfx.lvl();confetti();toast(`<b>LEVEL UP!</b> Level ${after}<br><span class="sm">${title(after)}</span>`,'big')}
+ if(!wasGoal&&d.xp>=S.goal){confetti(140);toast(`<b>Daily goal smashed!</b> 🔥 ${streak()} day streak`,'big')}
+ hud();checkBadges()}
+function bump(k,n=1){const d=dayRec();d.c[k]=(d.c[k]||0)+n;S.tot[k]=(S.tot[k]||0)+n;save();checkQuests()}
+
+function onAnswer(ok,kind){
+ if(ok){combo++;bump('correct');bump(kind+'OK');if(combo>(S.best.combo||0))S.best.combo=combo;if(combo>(dayRec().c.combo||0))dayRec().c.combo=combo;
+  const bonus=Math.min(20,Math.floor(combo/3)*5);sfx.ok();addXP(10+bonus,combo>=3?`🔥 combo ×${combo}`:'');}
+ else{if(combo>=5)toast(`Combo of ${combo} broken!`,'bad');combo=0;sfx.bad();hud()}}
+
+// ---- daily quests ----
+const QUESTS=[
+ {k:'correct',n:30,t:'Get 30 answers right'},{k:'correct',n:60,t:'Get 60 answers right'},
+ {k:'cards',n:25,t:'Review 25 flashcards'},{k:'listenOK',n:10,t:'Get 10 listening questions right'},
+ {k:'grammarOK',n:8,t:'Get 8 grammar questions right'},{k:'built',n:5,t:'Build 5 sentences'},
+ {k:'combo',n:10,t:'Hit a 10-answer combo'},{k:'speed',n:1,t:'Play a Speed Round'},
+ {k:'match',n:2,t:'Clear 2 Match Pairs boards'},{k:'radicalOK',n:10,t:'Spot 10 radicals'},{k:'exam',n:1,t:'Finish a mock exam'}];
+function quests(){const d=dayRec();if(!d.q){const seed=today().split('-').join('')*1;const pool=QUESTS.slice();const out=[];let s=seed;while(out.length<3){s=(s*9301+49297)%233280;const i=s%pool.length;out.push(pool.splice(i,1)[0])}d.q=out.map(q=>({...q,done:false}));save()}return d.q}
+function checkQuests(){const d=dayRec();quests().forEach(q=>{if(!q.done&&(d.c[q.k]||0)>=q.n){q.done=true;sfx.quest();toast(`<b>Quest complete!</b> ${q.t}`,'big');addXP(40)}});
+ if(!d.chest&&d.q.every(q=>q.done)){d.chest=1;confetti(160);toast('<b>🎁 All quests done!</b> +100 XP bonus','big');addXP(100)}save();if(tab==='today')vToday()}
+
+// ---- badges ----
+const BADGES=[
+ ['first','🌱','First step','Get your first answer right',()=>S.tot.correct>=1],
+ ['c100','💯','Century','100 correct answers',()=>S.tot.correct>=100],
+ ['c1000','🏯','Great Wall','1,000 correct answers',()=>S.tot.correct>=1000],
+ ['combo10','🔥','On fire','10 in a row',()=>(S.best.combo||0)>=10],
+ ['combo25','🐉','Dragon combo','25 in a row',()=>(S.best.combo||0)>=25],
+ ['s3','📅','Habit','3 day streak',()=>streak()>=3],
+ ['s7','🗓️','One week','7 day streak',()=>streak()>=7],
+ ['s30','🏆','Unstoppable','30 day streak',()=>streak()>=30],
+ ['lv5','⭐','Level 5','Reach level 5',()=>lvl(S.xp)>=5],
+ ['lv10','🌟','Level 10','Reach level 10',()=>lvl(S.xp)>=10],
+ ['w50','📚','Bookworm','Learn 50 words',()=>V.filter(v=>box(v)>=3).length>=50],
+ ['wall','🎓','Whole book','Learn every word in the book',()=>V.every(v=>v.mine||v.lv||box(v)>=3)],
+ ['star3','🥇','Three stars','Get 3 stars on any lesson',()=>LESSONS.some(l=>lessonPct(l.n)>=100)],
+ ['perfect','✨','Flawless','100% on a quiz of 10+',()=>!!S.best.perfect],
+ ['exam80','📝','Exam ready','80%+ on a standard or long mock exam',()=>!!S.best.exam80],
+ ['speed20','⚡','Lightning','Score 20+ in a Speed Round',()=>(S.best.speed||0)>=20],
+ ['match30','🧩','Sharp eyes','Clear Match Pairs in under 30 s',()=>S.best.match&&S.best.match<30],
+ ['rad50','🔍','Radical detective','Spot 50 radicals',()=>(S.tot.radicalOK||0)>=50],
+ ['gram50','🧠','Grammar brain','50 grammar answers right',()=>(S.tot.grammarOK||0)>=50],
+ ['build25','🧱','Builder','Build 25 sentences',()=>(S.tot.built||0)>=25]];
+function checkBadges(){BADGES.forEach(b=>{if(!S.badges[b[0]]&&b[4]()){S.badges[b[0]]=Date.now();save();sfx.badge();toast(`<span style="font-size:28px">${b[1]}</span><br><b>Badge unlocked:</b> ${b[2]}`,'big')}})}
+
+// ---- HUD ----
+function hud(){const l=lvl(S.xp),a=lvlXP(l),b=lvlXP(l+1),d=dayRec(),g=Math.min(1,d.xp/S.goal);
+ $('#hud').innerHTML=`<span class="lv" title="${title(l)}">Lv ${l}</span><span class="xpbar" title="${S.xp-a}/${b-a} XP to next level"><i style="width:${100*(S.xp-a)/(b-a)}%"></i></span>
+ <span class="streak ${d.xp>0?'lit':''}" title="Day streak">🔥 ${streak()}</span>
+ <svg class="ring" viewBox="0 0 36 36" title="Today's goal"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--ok)" stroke-width="4" stroke-dasharray="${94.2*g} 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="22" text-anchor="middle" font-size="10" fill="var(--ink)">${Math.round(g*100)}</text></svg>
+ ${combo>=3?`<span class="combo">×${combo}</span>`:''}<button class="spk" id="mute" title="Sound">${S.mute?'🔇':'🔔'}</button>`;
+ $('#mute').onclick=()=>{S.mute=!S.mute;save();hud()}}
+
+// ---- Today ----
+function stars(n){const p=lessonPct(n);return p>=100?3:p>=70?2:p>=30?1:0}
+function vToday(){const d=dayRec(),q=quests(),wod=V[(today().split('-').join('')*7)%VOCAB_RAW.length],l=lvl(S.xp),st=streak();
+ const nextL=LESSONS.find(x=>stars(x.n)<3)||LESSONS[14];
+ $('#view').innerHTML=`<div class="hero card"><div><div class="sm mut">${title(l)} · Level ${l}</div><div class="stat">${st} day streak 🔥</div><div class="mut">${d.xp>=S.goal?'Goal done today. Every extra answer still counts!':st&&!d.xp?"Don't break your streak, do a few questions today!":`${S.goal-d.xp} XP to today's goal`}</div>
+ <div class="bar big"><i style="width:${Math.min(100,100*d.xp/S.goal)}%"></i></div><div class="row" style="margin-top:10px"><button class="btn pri" id="cont">▶ Continue: Lesson ${nextL.n}</button><label class="sm mut">Daily goal <select id="goal">${[50,100,150,250,400].map(x=>`<option ${x===S.goal?'selected':''}>${x}</option>`).join('')}</select> XP</label></div></div>
+ <div class="wod"><div class="sm mut">Word of the day</div><div class="hz" style="font-size:52px;line-height:1.1">${wod.w}</div><div style="color:var(--acc)">${wod.py} ${spk(wod.w)}</div><div class="sm">${esc(wod.en)}</div></div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Today's quests</h3><span class="sm mut">${d.chest?'🎁 Bonus claimed':'Finish all 3 for a 🎁 +100 XP bonus'}</span></div>
+ ${q.map(x=>{const c=Math.min(x.n,d.c[x.k]||0);return `<div class="quest ${x.done?'done':''}"><span>${x.done?'✅':'⬜'} ${x.t}</span><span class="sm mut">${c}/${x.n} · +40 XP</span><div class="bar"><i style="width:${100*c/x.n}%"></i></div></div>`}).join('')}</div>
+ <div class="card"><h3 style="margin-top:0">Lesson path</h3><div class="path">${LESSONS.map(x=>{const s=stars(x.n);return `<button class="node s${s}" data-n="${x.n}" title="${esc(x.en)}"><b>${x.n}</b><span>${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`}).join('')}</div><p class="sm mut">Stars: ★ 30% of a lesson's words learned, ★★ 70%, ★★★ all of them. Tap a lesson to drill it.</p></div>`;
+ $('#cont').onclick=()=>{S.sel=[nextL.n];save();drawChips();tab='cards';render()};
+ $('#goal').onchange=e=>{S.goal=+e.target.value;save();hud();vToday()};
+ document.querySelectorAll('.node').forEach(b=>b.onclick=()=>{tab='lessons';sub=+b.dataset.n;render()})}
+
+// ---- Games ----
+function vGames(){$('#view').innerHTML=`<div class="grid">
+ <div class="card game"><div style="font-size:40px">⚡</div><h3>Speed Round</h3><p class="mut sm">60 seconds, 3 lives. Each right answer adds 2 seconds. How far can you get?</p><div class="sm">Best: <b>${S.best.speed||0}</b></div><button class="btn pri" id="g1">Play</button></div>
+ <div class="card game"><div style="font-size:40px">🧩</div><h3>Match Pairs</h3><p class="mut sm">Match 6 characters to their meanings as fast as you can. Wrong taps add 3 seconds.</p><div class="sm">Best: <b>${S.best.match?S.best.match.toFixed(1)+' s':'none yet'}</b></div><button class="btn pri" id="g2">Play</button></div>
+ <div class="card game"><div style="font-size:40px">🔍</div><h3>Radical Hunt</h3><p class="mut sm">Spot the radical hidden in each character. Great for remembering what words mean.</p><div class="sm">Spotted so far: <b>${S.tot.radicalOK||0}</b></div><button class="btn pri" id="g3">Play</button></div></div>`;
+ $('#g1').onclick=speedRound;$('#g2').onclick=matchPairs;$('#g3').onclick=()=>radicalHunt(vGames)}
+
+function speedRound(){if(need())return;const ws=selWords().filter(v=>v.pos!=='prop.');let score=0,lives=3,end=Date.now()+60e3,q,tm,busy=false;
+ function next(){const v=ws[Math.floor(Math.random()*ws.length)];q=vocabQ(v,Math.random()<.5?'zh2en':'en2zh');draw()}
+ function draw(){$('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><span class="pill" id="sclock">60s</span><span style="font-size:20px">${'❤️'.repeat(lives)}${'🤍'.repeat(3-lives)}</span><span class="stat" style="font-size:22px">${score}</span></div><div class="q" style="text-align:center">${q.prompt}</div><div class="opts">${q.opts.map((o,k)=>`<button class="opt ${q.hzOpts?'hzopt':''}" data-k="${k}">${o}</button>`).join('')}</div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(busy)return;busy=true;const ok=+b.dataset.k===q.ans;b.classList.add(ok?'ok':'bad');if(!ok)document.querySelectorAll('.opt')[q.ans].classList.add('ok');
+   mark(q.v,ok);onAnswer(ok,'speed');if(ok){score++;end+=2000}else lives--;setTimeout(()=>{busy=false;if(lives<=0)fin();else next()},ok?250:700)});tick()}
+ function tick(){const el=$('#sclock');if(el)el.textContent=Math.max(0,Math.ceil((end-Date.now())/1000))+'s'}
+ function fin(){clearInterval(tm);bump('speed');const nb=score>(S.best.speed||0);if(nb){S.best.speed=score;save();confetti()}addXP(score*3,'Speed Round');checkBadges();
+  $('#view').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">⚡</div><div class="stat">${score}</div><div class="mut">${nb?'New personal best!':'Best: '+S.best.speed}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="ag">Play again</button><button class="btn" id="bk">Games</button></div></div>`;$('#ag').onclick=speedRound;$('#bk').onclick=vGames}
+ tm=setInterval(()=>{if(tab!=='games'){clearInterval(tm);return}tick();if(Date.now()>=end)fin()},200);next()}
+
+function matchPairs(){if(need(6))return;const ws=pickDistinct(selWords().filter(v=>v.pos!=='prop.'),6);const cards=shuf([...ws.map(v=>({v,t:'w'})),...ws.map(v=>({v,t:'e'}))]);let sel=null,done=0,start=Date.now(),pen=0,tm;
+ $('#view').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><span class="pill">Match Pairs</span><span class="stat" style="font-size:22px" id="mt">0.0s</span></div><div class="mgrid">${cards.map((c,i)=>`<button class="mc ${c.t==='w'?'hz':''}" data-i="${i}">${c.t==='w'?c.v.w:esc(c.v.en)}</button>`).join('')}</div></div>`;
+ tm=setInterval(()=>{const e=$('#mt');if(!e||tab!=='games'){clearInterval(tm);return}e.textContent=((Date.now()-start)/1000+pen).toFixed(1)+'s'},100);
+ document.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{const c=cards[+b.dataset.i];if(b.classList.contains('gone'))return;if(c.t==='w')say(c.v.w);
+  if(!sel){sel={b,c};b.classList.add('sel');return}if(sel.b===b){b.classList.remove('sel');sel=null;return}
+  if(sel.c.v===c.v&&sel.c.t!==c.t){[sel.b,b].forEach(x=>{x.classList.remove('sel');x.classList.add('gone')});combo++;sfx.ok();mark(c.v,true);done++;sel=null;
+   if(done===6){clearInterval(tm);const t=(Date.now()-start)/1000+pen;bump('match');const nb=!S.best.match||t<S.best.match;if(nb){S.best.match=t;save();confetti()}addXP(Math.max(20,Math.round(90-t)),'Match Pairs');checkBadges();
+    setTimeout(()=>{$('#view').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">🧩</div><div class="stat">${t.toFixed(1)} s</div><div class="mut">${nb?'New personal best!':'Best: '+S.best.match.toFixed(1)+' s'}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="ag">Next board</button><button class="btn" id="bk">Games</button></div></div>`;$('#ag').onclick=matchPairs;$('#bk').onclick=vGames},400)}}
+  else{pen+=3;combo=0;sfx.bad();[sel.b,b].forEach(x=>{x.classList.add('shake');setTimeout(()=>x.classList.remove('shake','sel'),400)});sel=null}hud()})}
+
+// ---- Radicals ----
+const RAD=RADICALS.map((r,i)=>({id:i,r:r[0],py:r[1],en:r[2],tip:r[3],ch:[...r[4]]}));
+const charRad={};RAD.forEach(r=>r.ch.forEach(c=>(charRad[c]=charRad[c]||[]).push(r.id)));
+function radWords(r){return V.filter(v=>r.ch.some(c=>v.w.includes(c)))}
+function vRadicals(){$('#view').innerHTML=`<div class="card row" style="justify-content:space-between"><span>Radicals are the building blocks inside characters. Learn these ${RAD.length} and most of your HSK 2 words become easier to guess and remember.</span><button class="btn pri" id="rh">🔍 Radical Hunt</button></div>
+ <div class="grid">${RAD.map(r=>{const ws=radWords(r);return `<div class="card"><div class="row"><span class="hz radbig">${r.r}</span><div><b>${esc(r.en)}</b><div class="sm mut">${r.py}</div></div></div><p class="sm">${esc(r.tip)}</p><div class="sm"><span class="hz" style="font-size:20px;letter-spacing:4px">${r.ch.join('')}</span></div>${ws.length?`<div class="sm mut" style="margin-top:6px">In your words: ${ws.slice(0,8).map(v=>`<span class="hz" style="color:var(--ink)">${v.w}</span>`).join(' · ')}</div>`:''}</div>`}).join('')}</div>`;
+ $('#rh').onclick=()=>radicalHunt(vRadicals)}
+function radicalHunt(back){const qs=[];const chars=Object.keys(charRad);
+ pick(chars,15).forEach((c,i)=>{const mine=charRad[c];const r=RAD[mine[0]];
+  if(i%2===0){const d=pick(RAD.filter(x=>!mine.includes(x.id)),3);const all=shuf([r,...d]);
+   qs.push({prompt:`<span class="hz">${c}</span> ${spk(c)}<div class="sm mut">Which radical is hiding in this character?</div>`,opts:all.map(x=>`<span class="hz" style="font-size:24px">${x.r}</span> ${esc(x.en)}`),ans:all.indexOf(r),explain:`${r.r} = ${esc(r.en)}. ${esc(r.tip)}`,review:`<span class="hz" style="font-size:20px">${c}</span> has ${r.r} (${esc(r.en)})`})}
+  else{const d=pick(chars.filter(x=>!(charRad[x]||[]).includes(r.id)),3);const all=shuf([c,...d]);
+   qs.push({prompt:`<span class="hz">${r.r}</span><div class="sm mut">Which character contains the <b>${esc(r.en)}</b> radical?</div>`,opts:all,hzOpts:1,ans:all.indexOf(c),explain:`<span class="hz">${c}</span> · ${esc(r.tip)}`,review:`<span class="hz" style="font-size:20px">${c}</span> has ${r.r} (${esc(r.en)})`})}});
+ runMC(qs,{title:'Radical Hunt',kind:'radical',again:()=>radicalHunt(back)})}
+
+// ---- Badges ----
+function vBadges(){const got=BADGES.filter(b=>S.badges[b[0]]).length;
+ $('#view').innerHTML=`<div class="card"><b>${got} / ${BADGES.length}</b> badges unlocked · Level ${lvl(S.xp)} · ${S.xp} XP total · best combo ${S.best.combo||0}</div><div class="bgrid">${BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?'got':''}"><div class="bi">${b[1]}</div><b>${b[2]}</b><div class="sm mut">${b[3]}</div></div>`).join('')}</div>`}
+
+// ================= SETTINGS: own words and sounds =================
+// ---- audio storage (IndexedDB, because recordings are too big for localStorage) ----
+let dbP=null;
+const db=()=>dbP||(dbP=new Promise((ok,no)=>{const r=indexedDB.open('hsk2course_trainer_audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+async function dbDo(mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('a',mode),q=fn(t.objectStore('a'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
+function sndSet(key,rec){if(SND[key])URL.revokeObjectURL(SND[key].url);if(rec)SND[key]={url:URL.createObjectURL(rec.blob),name:rec.name,rec};else delete SND[key]}
+async function sndSave(key,blob,name){const r={blob,name};try{await dbDo('readwrite',s=>s.put(r,key));sndSet(key,r);toast('Sound saved')}catch(e){toast('Could not save that sound in this browser.','bad')}drawSnd()}
+async function sndDel(key){try{await dbDo('readwrite',s=>s.delete(key));sndSet(key,null)}catch(e){toast('Could not remove that sound.','bad')}drawSnd()}
+async function sndMove(from,to){const r=SND[from]&&SND[from].rec;if(!r||SND[to])return;try{await dbDo('readwrite',s=>{s.put(r,to);return s.delete(from)});sndSet(to,r);sndSet(from,null)}catch(e){toast('The recording could not be moved to the new spelling.','bad')}drawSnd()}
+async function sndLoad(){try{const ks=await dbDo('readonly',s=>s.getAllKeys()),rs=await dbDo('readonly',s=>s.getAll());ks.forEach((k,i)=>sndSet(k,rs[i]));drawSnd()}catch(e){}}
+
+// ---- record / upload ----
+const REC_MAX=10000;let rec=null,upKey='';
+function stopRec(cancel){const r=rec;if(!r)return;if(cancel)r.cancel=true;if(r.mr){if(r.mr.state!=='inactive')r.mr.stop()}else rec=null}
+async function record(key){
+ if(rec){const same=rec.key===key;stopRec();if(same){drawSnd();return}}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording is not available in this browser. Upload a file instead.','bad');return}
+ const r=rec={key};drawSnd();
+ const free=()=>r.stream&&r.stream.getTracks().forEach(t=>t.stop());
+ try{r.stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(rec!==r){free();return}
+  const ch=[],mr=new MediaRecorder(r.stream);
+  mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+  mr.onstop=()=>{free();clearTimeout(r.t);if(rec===r)rec=null;if(!r.cancel&&ch.length)sndSave(key,new Blob(ch,{type:mr.mimeType}),'Your recording');else drawSnd()};
+  mr.start();r.mr=mr;r.t=setTimeout(()=>{if(rec===r)stopRec()},REC_MAX);drawSnd()
+ }catch(e){free();if(rec===r)rec=null;toast(e.name==='NotFoundError'?'No microphone found.':'The microphone is blocked. Allow it for this page, or upload a file instead.','bad');drawSnd()}}
+async function upload(f,key){if(!f)return;if(f.size>5*1024*1024){toast('That file is over 5 MB. Use a shorter clip.','bad');return}
+ const url=URL.createObjectURL(f);const ok=await new Promise(res=>{const a=new Audio();a.onloadedmetadata=()=>res(true);a.onerror=()=>res(false);a.src=url});URL.revokeObjectURL(url);
+ if(!ok){toast('This browser cannot play that file. Try an MP3, M4A or WAV.','bad');return}await sndSave(key,f,f.name)}
+
+// ---- own words ----
+const POS=[['n.','noun'],['v.','verb'],['adj.','adjective'],['adv.','adverb'],['phr.','phrase'],['m.','measure word'],['pron.','pronoun'],['num.','number'],['prep.','preposition'],['conj.','conjunction'],['part.','particle'],['name','name']];
+const clean=s=>s.replace(/[<>&"`]/g,'').replace(/\s+/g,' ').trim();
+const TONES={a:'āáǎà',e:'ēéěè',i:'īíǐì',o:'ōóǒò',u:'ūúǔù','ü':'ǖǘǚǜ'};
+// "peng2you5" -> "péngyou"; v or u: stands for ü
+function pinyin(s){return s.replace(/([a-zü:]+)([1-5])/gi,(m,y,n)=>{y=y.replace(/u:|v/g,'ü').replace(/U:|V/g,'Ü');if(n==='5')return y;
+ const l=y.toLowerCase();let i=l.search(/[ae]/);if(i<0)i=l.indexOf('ou');if(i<0)for(let k=l.length-1;k>=0&&i<0;k--)if(TONES[l[k]])i=k;if(i<0)return m;
+ const c=TONES[l[i]][n-1];return y.slice(0,i)+(y[i]===l[i]?c:c.toUpperCase())+y.slice(i+1)})}
+const bare=s=>s.normalize('NFD').replace(/[\u0300-\u036f\s']/g,'').toLowerCase();
+let editId=null;
+function saveWord(){const w=clean($('#wW').value).replace(/ /g,''),py=pinyin(clean($('#wP').value)),en=$('#wE').value.trim(),pos=$('#wT').value,l=+$('#wL').value,msg=$('#wMsg');
+ msg.style.color='var(--bad)';
+ if(!w||!py||!en){msg.textContent='Fill in the Chinese, pinyin and English.';return}
+ if(!/\p{Script=Han}/u.test(w)){msg.textContent='The first box needs Chinese characters.';return}
+ const cur=S.words.find(c=>c.id===editId),dup=!(cur&&cur.w===w&&cur.py===py)&&V.find(v=>v.id!==editId&&v.w===w&&bare(v.py)===bare(py)&&v.py.toLowerCase()===py.toLowerCase());
+ if(dup){msg.textContent=`${w} (${dup.py}) is already in ${dup.ls.map(lname).join(', ')}.`;return}
+ const had=hasMine(),old=S.words.find(c=>c.id===editId);
+ if(old){const was=old.w;Object.assign(old,{w,py,en,pos,l});Object.assign(V.find(v=>v.id===old.id),toV(old));if(was!==w&&!V.some(v=>v.w===was))sndMove('w:'+was,'w:'+w)}
+ else{const c={id:'c'+Date.now(),w,py,en,pos,l};S.words.push(c);V.push(toV(c))}
+ afterWords(had);resetForm();msg.style.color='var(--ok)';msg.textContent=old?`Saved ${w} (${py}).`:`Added ${w} (${py}).`;$('#wW').focus()}
+function delWord(id){const c=S.words.find(x=>x.id===id);if(!c)return;const had=hasMine();S.words=S.words.filter(x=>x!==c);V.splice(V.findIndex(v=>v.id===id),1);delete S.srs[id];
+ if(SND['w:'+c.w]&&!V.some(v=>v.w===c.w))sndDel('w:'+c.w);if(editId===id)resetForm();afterWords(had);$('#wMsg').textContent=''}
+function afterWords(had){if(!had&&hasMine()&&!S.sel.includes(MINE))S.sel.push(MINE);if(!hasMine())S.sel=S.sel.filter(n=>n!==MINE);save();drawChips();drawSnd()}
+function resetForm(){editId=null;['#wW','#wP','#wE'].forEach(q=>$(q).value='');$('#wGo').textContent='Add word';$('#wNo').classList.add('hide')}
+function editWord(id){const c=S.words.find(x=>x.id===id);if(!c)return;editId=id;$('#wW').value=c.w;$('#wP').value=c.py;$('#wE').value=c.en;$('#wT').value=c.pos;$('#wL').value=c.l;$('#wGo').textContent='Save changes';$('#wNo').classList.remove('hide');$('#wMsg').textContent='';$('#wW').focus()}
+
+// ---- page ----
+const FXN=[['ok','Right answer'],['bad','Wrong answer'],['lvl','Level up'],['badge','New badge'],['quest','Quest complete']];
+function sndCtl(key){const s=SND[key],r=rec&&rec.key===key,k=`data-key="${esc(key)}"`;
+ return `<span class="row"><button class="chip" data-act="play" ${k}>▶ Play</button><button class="chip ${r?'rec':''}" data-act="rec" ${k}>${r?(rec.mr?'■ Stop and save':'Starting…'):'● Record'}</button><button class="chip" data-act="up" ${k}>Upload</button>${s?`<button class="chip" data-act="rm" ${k}>Remove sound</button>`:''}</span>`}
+const sndTag=key=>SND[key]?`<span class="pill">${esc(SND[key].name)}</span>`:'';
+function vSettings(){editId=null;
+ $('#view').innerHTML=`<div class="card"><h3 style="margin-top:0">Add your own words</h3><p class="mut sm">They join the flashcards, quizzes, listening and games. For pinyin you can type tone numbers: xiong2mao1 becomes xióngmāo.</p>
+ <form id="wf" autocomplete="off"><div class="wform"><label>Chinese<input class="txt hz" id="wW" maxlength="20" placeholder="熊猫"></label><label>Pinyin<input class="txt" id="wP" maxlength="60" placeholder="xiong2mao1" autocapitalize="off" spellcheck="false"></label><label>English<input class="txt" id="wE" maxlength="80" placeholder="panda"></label>
+ <label>Type<select id="wT">${POS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label>Put it in<select id="wL"><option value="${MINE}">My words</option>${LESSONS.map(l=>`<option value="${l.n}">Lesson ${l.n}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="wGo">Add word</button><button type="button" class="btn hide" id="wNo">Cancel</button><span class="sm" id="wMsg" role="status"></span></div></form>
+ <div id="wList" style="margin-top:12px"></div></div>
+ <div class="card"><h3 style="margin-top:0">Game sounds</h3><p class="mut sm">Swap the built-in beeps for your own. Only the first ${FX_MAX/1000} seconds play.</p><div id="fList"></div></div>
+ <div class="card"><h3 style="margin-top:0">Word sounds</h3><p class="mut sm">Every word is listed here. Record or upload how it is said, and that plays instead of the device voice. Recordings stop after ${REC_MAX/1000} seconds. Your words and sounds are saved in this browser only.</p>
+ <input class="txt" id="sQ" placeholder="Filter the list: Chinese, pinyin or English" aria-label="Filter the word sounds list" autocomplete="off"><p class="sm mut" id="sC" role="status" style="margin:8px 0 0"></p><div id="sList"></div></div><input type="file" id="sFile" accept="audio/*" class="hide">`;
+ $('#wf').onsubmit=e=>{e.preventDefault();saveWord()};
+ $('#wNo').onclick=()=>{resetForm();$('#wMsg').textContent=''};
+ $('#sQ').oninput=drawSnd;
+ $('#sFile').onchange=e=>{const f=e.target.files[0];e.target.value='';upload(f,upKey)};
+ drawSnd()}
+function drawSnd(){if(tab!=='settings'||!$('#wList'))return;
+ $('#wList').innerHTML=S.words.map(c=>`<div class="srow"><div><span class="hz">${c.w}</span> <span style="color:var(--acc)">${c.py}</span> ${sndTag('w:'+c.w)}<div class="sm"><span class="mut">${c.pos}</span> ${esc(c.en)} <span class="mut">· ${lname(c.l)}</span></div></div><div class="row">${sndCtl('w:'+c.w)}<button class="chip" data-act="edit" data-id="${c.id}">Edit</button><button class="chip" data-act="del" data-id="${c.id}">Delete</button></div></div>`).join('');
+ const q=$('#sQ').value.trim(),b=bare(q),seen=new Set(),uniq=v=>!seen.has(v.w)&&seen.add(v.w);
+ const hit=v=>!q||v.w.includes(q)||b&&bare(v.py).includes(b)||v.en.toLowerCase().includes(q.toLowerCase());
+ const groups=['h1','h2','mine'].map(k=>[LISTS[k][0],V.filter(LISTS[k][1]).filter(uniq).filter(hit)]).filter(g=>g[1].length),total=seen.size;
+ $('#sC').textContent=(q?`${groups.reduce((n,g)=>n+g[1].length,0)} found`:`${total} words`)+` · ${[...seen].filter(w=>SND['w:'+w]).length} with your own sound`;
+ $('#sList').innerHTML=groups.map(g=>`<h4 style="margin:16px 0 0">${g[0]} <span class="sm mut">(${g[1].length})</span></h4>`+g[1].map(v=>`<div class="srow"><div><span class="hz">${v.w}</span> <span style="color:var(--acc)">${v.py}</span> ${sndTag('w:'+v.w)}<div class="sm mut">${esc(v.en)}</div></div>${sndCtl('w:'+v.w)}</div>`).join('')).join('')||'<p class="sm mut">No matching word. You can add it at the top of this page.</p>';
+ $('#fList').innerHTML=FXN.map(f=>`<div class="srow"><div>${f[1]} ${sndTag('fx:'+f[0])}</div>${sndCtl('fx:'+f[0])}</div>`).join('')}
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const k=b.dataset.key,a=b.dataset.act;
+ if(a==='play'){if(k.startsWith('w:'))say(k.slice(2));else{if(S.mute)toast('Game sounds are muted. Tap 🔇 at the top to turn them on.');sfx[k.slice(3)]()}}
+ else if(a==='rec')record(k);
+ else if(a==='up'){upKey=k;$('#sFile').click()}
+ else if(a==='edit')editWord(b.dataset.id);
+ else if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to confirm';b.classList.add('warn')}
+ else if(a==='rm')sndDel(k);
+ else if(a==='del')delWord(b.dataset.id)});
+
+// The download button is only for the online page; a downloaded copy is already the whole trainer.
+if(location.protocol.startsWith('http'))$('#dl').classList.remove('hide');
+drawChips();hud();render();sndLoad();
+</script>
+</body>
+</html>
