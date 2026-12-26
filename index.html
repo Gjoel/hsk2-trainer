@@ -106,9 +106,10 @@ select{padding:6px 8px;border-radius:8px;border:1px solid var(--line);background
 /* sentences */
 .sent{display:inline-block;vertical-align:middle;max-width:100%}.sent .hz{font-size:20px}.spy{display:block;color:var(--acc);font-size:15px}
 @media (max-width:480px){td,th{padding:7px 3px}td{font-size:14px}td.w{font-size:17px}td .spk{padding:0 2px}}
-/* pinyin switch: body.nopy hides every piece of pinyin */
-body.nopy .pyt,body.nopy .spy{display:none}
-body.nopy rt,body.nopy rp{display:none!important} /* pinyin added above characters by browser extensions */
+/* pinyin switch: body.nopy hides pinyin, except inside .show (a question already answered) */
+body.nopy .pyt:not(.show *),body.nopy .spy:not(.show *){display:none}
+.opy{display:block;font:14px/1.3 system-ui,sans-serif;color:var(--acc);margin-top:2px}
+body.nopy rt:not(.show *),body.nopy rp:not(.show *){display:none!important} /* pinyin added above characters by browser extensions */
 #pyb{flex:none;font-family:var(--hz);font-weight:600;min-width:0;padding:3px 9px}#pyb:not(.on){text-decoration:line-through;color:var(--mut)}
 /* grammar notes */
 .gmore ul{margin:2px 0 8px;padding-left:20px}.gmore li{margin:3px 0}
@@ -1230,7 +1231,7 @@ function vCards(){if(need(1))return;
  $('#fm').value=fcMode;$('#fm').onchange=e=>{fcMode=e.target.value;fcFlip=false;drawFc()};
  $('#fc').onclick=()=>{fcFlip=!fcFlip;drawFc()};
  $('#rt').onclick=e=>{const b=e.target.closest('[data-q]');if(b)rateFc(+b.dataset.q)};drawFc()}
-function drawFc(){const v=fcQ[fcI];const el=$('#fc');if(!el)return;
+function drawFc(){const v=fcQ[fcI];const el=$('#fc');if(!el)return;el.classList.toggle('show',fcFlip&&!!v);
  if(!v){el.innerHTML='<div class="big">🎉</div><div class="en">Session done!</div><button class="btn pri" style="margin-top:12px" id="again">Another round</button>';$('#rt').classList.add('hide');$('#again').onclick=e=>{e.stopPropagation();vCards()};return}
  const front=fcMode==='zh'?`<div class="big hz">${v.w}</div>`:fcMode==='en'?`<div class="en">${esc(v.en)}</div><div class="pos">${v.pos}</div>`:`<div class="big">🔊</div><div class="mut sm">Listen and recall</div>`;
  if(fcMode==='audio'&&!fcFlip)say(v.w);
@@ -1238,6 +1239,23 @@ function drawFc(){const v=fcQ[fcI];const el=$('#fc');if(!el)return;
  $('#rt').classList.toggle('hide',!fcFlip);if(fcFlip&&fcMode==='zh')say(v.w)}
 function rateFc(q){const v=fcQ[fcI];if(!v)return;grade(v,q);bump('cards');if(q>0){tone([700+q*80],.06)}addXP(q?5:2);if(q===0)fcQ.splice(Math.min(fcQ.length,fcI+4),0,v);fcI++;fcFlip=false;drawFc()}
 document.addEventListener('keydown',e=>{if(tab!=='cards'||!$('#fc'))return;if(e.code==='Space'){e.preventDefault();fcFlip=!fcFlip;drawFc()}else if(fcFlip&&'1234'.includes(e.key))rateFc(+e.key-1)});
+
+// ---------- explanations ----------
+const OPT_PY=Object.fromEntries('吧|ba,吗|ma,呢|ne,过|guo,的|de,了|le,着|zhe,是|shì,在|zài,有|yǒu,就|jiù,让|ràng,给|gěi,从|cóng,跟|gēn,还是|háishi,或者|huòzhě,但是|dànshì,所以|suǒyǐ,多|duō,半|bàn,些|xiē,点儿|diǎnr,几|jǐ,地|de,得|de,懂|dǒng,走|zǒu,去|qù,完|wán,试|shì,休息|xiūxi,一休|yì xiū,虽然|suīrán,来|lái,到|dào,才|cái,都|dōu,也|yě,高高兴兴|gāogāoxìngxìng,高兴高兴|gāoxìng gāoxìng,很高高兴兴|hěn gāogāoxìngxìng,高兴兴|gāoxìngxìng,什么的|shénmede,的什么|de shénme,什么|shénme,等的|děng de,怎么样|zěnmeyàng,哪儿|nǎr,比|bǐ,没有|méiyǒu,不|bù,别|bié,因为|yīnwèi,一点儿|yìdiǎnr,有点儿|yǒudiǎnr,很|hěn,非常|fēicháng,离|lí,往|wǎng,二十分钟|èrshí fēnzhōng,二十分钟前|èrshí fēnzhōng qián,的二十分钟|de èrshí fēnzhōng,二十点|èrshí diǎn,身体|shēntǐ,身上|shēnshang,个子|gèzi,眼睛高|yǎnjing gāo,和|hé,就要|jiùyào,快要|kuàiyào,快|kuài,要快|yào kuài,最|zuì,更|gèng,太|tài,多了|duō le,很多了|hěn duō le,一样|yíyàng,一起|yìqǐ,没|méi,进来|jìnlái,进|jìn,来进|lái jìn,去进|qù jìn,一次|yí cì,次一|cì yī,一个|yí ge,一边|yìbiān,我一本书|wǒ yì běn shū,一本书我|yì běn shū wǒ,书我一本|shū wǒ yì běn,我书一本|wǒ shū yì běn'.split(',').map(x=>x.split('|')));
+// An Explain button with its hidden panel. The click is handled once, on #view.
+const explUI=n=>n?` <button class="btn" id="exb" aria-expanded="false" aria-controls="note">💡 Explain</button><div id="note" class="hide">${n}</div>`:'';
+$('#view').addEventListener('click',e=>{const b=e.target.closest('#exb');if(!b)return;const off=$('#note').classList.toggle('hide');b.setAttribute('aria-expanded',!off);b.textContent=off?'💡 Explain':'Hide explanation'});
+const exHTML=x=>`<div class="ex">${sent(x[0])}${spk(x[0])}<div class="sm mut">${esc(x[1])}</div></div>`;
+const ruleHTML=g=>`<p><b>The rule:</b> ${esc(g.e)}</p>${moreHTML(g)}`;
+const gramNote=g=>`<div class="gnote"><p><b class="hz">${esc(g.t)}</b><br><span class="struct">${esc(g.s)}</span></p>${ruleHTML(g)}</div>`;
+const wordHTML=v=>`<span class="hz" style="font-size:18px">${v.w}</span> <span class="pyt" style="color:var(--acc)">${v.py}</span> ${esc(v.en)}`;
+// Explain a word: what it is, the parts of its characters, example sentences, related words and the other choices.
+function wordNote(v,others){const cs=[...new Set(v.w)],pos=(POS.find(p=>p[0]===v.pos)||[,''])[1];
+ const parts=cs.filter(c=>charRad[c]).map(c=>{const r=RAD[charRad[c][0]];return `<li><span class="hz">${c}</span> has ${r.r} (${esc(r.en)}). ${esc(r.tip)}</li>`});
+ const ex=GP.flatMap(g=>g.ex).filter(x=>x[0].split('/').some(k=>k.replace(/[。！？，、：“”]/g,'')===v.w)||v.w.length>1&&plain(x[0]).includes(v.w)).slice(0,2);
+ const rel=V.filter(x=>x.w!==v.w&&!others.includes(x)&&x.w.length>1&&cs.some(c=>x.w.includes(c))).filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i).slice(0,4);
+ const ul=(h,l)=>l.length?`<div class="gmore"><b class="sm">${h}</b><ul>${l.join('')}</ul></div>`:'';
+ return `<div class="gnote"><p><b>The word:</b> ${wordHTML(v)} ${spk(v.w)}${pos?` <span class="sm mut">(${pos})</span>`:''}</p>${ul('The other choices',others.map(o=>`<li>${wordHTML(o)}</li>`))}${ul('Inside the characters',parts)}${ex.length?`<b class="sm">In a sentence</b>${ex.map(exHTML).join('')}`:''}${ul('Words that share a character',rel.map(o=>`<li>${wordHTML(o)}</li>`))}</div>`}
 
 // ---------- generic MC runner ----------
 function runMC(qs,opt){let i=0,score=0,wrong=[];const host=$('#view');
@@ -1247,32 +1265,34 @@ function runMC(qs,opt){let i=0,score=0,wrong=[];const host=$('#view');
   if(q.audio)setTimeout(()=>say(q.audio),250);
   host.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(host.dataset.done==='1')return;host.dataset.done='1';const k=+b.dataset.k,ok=k===q.ans;
    host.querySelectorAll('.opt').forEach(x=>{if(+x.dataset.k===q.ans)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   host.querySelector('.card').classList.add('show');if(q.optPy)host.querySelectorAll('.opt').forEach(x=>{const p=q.optPy[+x.dataset.k];if(p)x.insertAdjacentHTML('beforeend',`<span class="opy">${esc(p)}</span>`)});
    if(ok)score++;else wrong.push(q);if(q.v)mark(q.v,ok);onAnswer(ok,q.g?'grammar':q.audio?'listen':(opt.kind||'vocab'));if(q.g){S.gram[q.g]=S.gram[q.g]||{r:0,n:0};S.gram[q.g].n++;if(ok)S.gram[q.g].r++;save()}
-   $('#fb').innerHTML=(ok?'<b style="color:var(--ok)">Correct!</b> ':'<b style="color:var(--bad)">Not quite.</b> ')+(q.explain||'')+` <button class="btn pri" id="nx" style="margin-left:8px">Next →</button>`+(q.note||'');
+   $('#fb').innerHTML=(ok?'<b style="color:var(--ok)">Correct!</b> ':'<b style="color:var(--bad)">Not quite.</b> ')+(q.explain||'')+` <button class="btn pri" id="nx" style="margin-left:8px">Next →</button>`+explUI(q.note);
    $('#nx').onclick=()=>{i++;host.dataset.done='0';show()};$('#nx').focus()});}
  function end(){const pct=Math.round(100*score/qs.length);S.hist.push({t:Date.now(),k:opt.title,s:score,n:qs.length});if(pct===100&&qs.length>=10){S.best.perfect=1;confetti()}if(opt.title==='Mock exam'){bump('exam');if(pct>=80&&qs.length>=40)S.best.exam80=1;addXP(score*2,'exam bonus')}else addXP(Math.round(score*pct/100),'quiz bonus');save();checkBadges();
   host.innerHTML=`<div class="card" style="text-align:center"><div class="stat">${score} / ${qs.length}</div><div class="mut">${pct}% · ${pct>=80?'Great work, exam ready on this set!':pct>=60?'Getting there. Review the misses below.':'Keep drilling these lessons.'}</div><div class="row" style="justify-content:center;margin-top:12px"><button class="btn pri" id="re">Try again</button></div></div>
-  ${wrong.length?`<div class="card"><h3 style="margin-top:0">Review</h3>${wrong.map(q=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${q.review||q.prompt}</div>`).join('')}</div>`:''}`;
+  ${wrong.length?`<div class="card show"><h3 style="margin-top:0">Review</h3>${wrong.map(q=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)">${q.review||q.prompt}</div>`).join('')}</div>`:''}`;
   $('#re').onclick=opt.again}
  host.dataset.done='0';show()}
-document.addEventListener('keydown',e=>{const n=$('#nx');if(n&&e.key==='Enter'){n.click();return}if(/^[1-4]$/.test(e.key)&&tab!=='cards'){const b=document.querySelectorAll('.opt')[+e.key-1];if(b&&$('#view').dataset.done!=='1')b.click()}});
+document.addEventListener('keydown',e=>{const n=$('#nx');if(n&&e.key==='Enter'){if(document.activeElement.id!=='exb'){e.preventDefault();n.click()}return}if(/^[1-4]$/.test(e.key)&&tab!=='cards'){const b=document.querySelectorAll('.opt')[+e.key-1];if(b&&$('#view').dataset.done!=='1')b.click()}});
 
 // Two words clash if a question about one could fairly be answered with the other (same word, sound or meaning).
 const senses=v=>v.en.toLowerCase().replace(/\([^)]*\)/g,'').split(/[;,]/).map(s=>s.trim()).filter(Boolean);
 const clash=(a,b)=>{if(a.w===b.w||a.py===b.py||a.en===b.en)return true;const s=senses(b);return senses(a).some(x=>s.includes(x))};
 function pickDistinct(ws,n){const out=[],rest=[];shuf(ws).forEach(v=>(out.some(o=>clash(o,v))?rest:out).push(v));return out.concat(rest).slice(0,n)}
 function distract(v,pool,field,n=3){const c=shuf(pool.filter(x=>x.id!==v.id&&!clash(x,v)));const out=[];for(const x of c){if(!out.some(o=>o[field]===x[field]))out.push(x);if(out.length===n)break}return out}
-function vocabQ(v,type){const pool=V.filter(x=>x.lv===v.lv&&(x.pos!=='prop.'||v.pos==='prop.'));const d=distract(v,pool,type==='py'?'py':type==='en2zh'?'w':'en');const all=shuf([v,...d]);
+function vocabQ(v,type){const q=vocabQ0(v,type);q.note=wordNote(v,q.all.filter(x=>x!==v));if(q.hzOpts)q.optPy=q.all.map(x=>x.py);return q}
+function vocabQ0(v,type){const pool=V.filter(x=>x.lv===v.lv&&(x.pos!=='prop.'||v.pos==='prop.'));const d=distract(v,pool,type==='py'?'py':type==='en2zh'?'w':'en');const all=shuf([v,...d]);
  const rev=`<span class="hz" style="font-size:20px">${v.w}</span> <span class="${type==='py'?'':'pyt'}">${v.py}</span> = ${esc(v.en)}`;
- if(type==='zh2en')return{v,prompt:`<span class="hz">${v.w}</span> ${spk(v.w)}<div class="sm mut">What does it mean?</div>`,opts:all.map(x=>esc(x.en)),ans:all.indexOf(v),explain:`<span class="pyt">${v.py}</span>`,review:rev};
- if(type==='en2zh')return{v,prompt:`${esc(v.en)} <span class="sm mut">(${v.pos})</span><div class="sm mut">Pick the Chinese</div>`,opts:all.map(x=>x.w),hzOpts:1,ans:all.indexOf(v),explain:`${v.w} <span class="pyt">${v.py}</span>`,review:rev};
- if(type==='py')return{v,prompt:`<span class="hz">${v.w}</span><div class="sm mut">Pick the right pinyin (watch the tones)</div>`,opts:all.map(x=>x.py),ans:all.indexOf(v),explain:esc(v.en),review:rev};
- if(type==='audio')return{v,audio:v.w,prompt:`<button class="btn" data-say="${esc(v.w)}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">What did you hear?</div>`,opts:all.map(x=>esc(x.en)),ans:all.indexOf(v),explain:`${v.w} <span class="pyt">${v.py}</span>`,review:rev};
- if(type==='audiozh')return{v,audio:v.w,prompt:`<button class="btn" data-say="${esc(v.w)}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">Which word did you hear?</div>`,opts:all.map(x=>x.w),hzOpts:1,ans:all.indexOf(v),explain:`<span class="pyt">${v.py}, </span>${esc(v.en)}`,review:rev}}
+ if(type==='zh2en')return{v,all,prompt:`<span class="hz">${v.w}</span> ${spk(v.w)}<div class="sm mut">What does it mean?</div>`,opts:all.map(x=>esc(x.en)),ans:all.indexOf(v),explain:`<span class="pyt">${v.py}</span>`,review:rev};
+ if(type==='en2zh')return{v,all,prompt:`${esc(v.en)} <span class="sm mut">(${v.pos})</span><div class="sm mut">Pick the Chinese</div>`,opts:all.map(x=>x.w),hzOpts:1,ans:all.indexOf(v),explain:`${v.w} <span class="pyt">${v.py}</span>`,review:rev};
+ if(type==='py')return{v,all,prompt:`<span class="hz">${v.w}</span><div class="sm mut">Pick the right pinyin (watch the tones)</div>`,opts:all.map(x=>x.py),ans:all.indexOf(v),explain:esc(v.en),review:rev};
+ if(type==='audio')return{v,all,audio:v.w,prompt:`<button class="btn" data-say="${esc(v.w)}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">What did you hear?</div>`,opts:all.map(x=>esc(x.en)),ans:all.indexOf(v),explain:`${v.w} <span class="pyt">${v.py}</span>`,review:rev};
+ if(type==='audiozh')return{v,all,audio:v.w,prompt:`<button class="btn" data-say="${esc(v.w)}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">Which word did you hear?</div>`,opts:all.map(x=>x.w),hzOpts:1,ans:all.indexOf(v),explain:`<span class="pyt">${v.py}, </span>${esc(v.en)}`,review:rev}}
 function gramQ(g,q){const opts=q[1].map((o,k)=>({o,k}));const s=shuf(opts);const correct=q[1][0];
  const blank=q[0].includes('＿'),full=sent(blank?q[0].replace('＿',correct):correct,blank?q[0].replace('＿',`<u>${correct}</u>`):'');
  const why=g.why[g.q.indexOf(q)]||'';
- return{g:g.id,note:`<div class="gnote">${why?`<p><b>Why:</b> ${esc(why)}</p>`:''}<p><b>The rule:</b> ${esc(g.e)}</p>${moreHTML(g)}<b class="sm">More examples</b>${g.ex.map(x=>`<div class="ex">${sent(x[0])}${spk(x[0])}<div class="sm mut">${esc(x[1])}</div></div>`).join('')}</div>`,prompt:`<div class="sm mut">${esc(g.t)}</div><span class="hz" style="font-size:24px">${q[0].replace('＿','<b style="color:var(--acc)">＿＿</b>')}</span><div class="sm mut">${esc(q[2])}</div>`,opts:s.map(x=>x.o),hzOpts:1,ans:s.findIndex(x=>x.k===0),explain:`${full} <span class="sm mut">${esc(g.s)}</span>`,review:`${full}<div class="sm mut">${esc(q[2])} · L${g.l} ${esc(g.t)}</div>${why?`<div class="sm">${esc(why)}</div>`:''}`}}
+ return{g:g.id,optPy:s.map(x=>OPT_PY[x.o]),note:`<div class="gnote">${why?`<p><b>Why:</b> ${esc(why)}</p>`:''}${ruleHTML(g)}<b class="sm">More examples</b>${g.ex.map(exHTML).join('')}</div>`,prompt:`<div class="sm mut">${esc(g.t)}</div><span class="hz" style="font-size:24px">${q[0].replace('＿','<b style="color:var(--acc)">＿＿</b>')}</span><div class="sm mut">${esc(q[2])}</div>`,opts:s.map(x=>x.o),hzOpts:1,ans:s.findIndex(x=>x.k===0),explain:`${full} <span class="sm mut">${esc(g.s)}</span>`,review:`${full}<div class="sm mut">${esc(q[2])} · L${g.l} ${esc(g.t)}</div>${why?`<div class="sm">${esc(why)}</div>`:''}`}}
 
 // ---------- Vocab quiz ----------
 function vQuiz(){if(need())return;
@@ -1290,7 +1310,7 @@ function vListen(){if(need())return;
  $('#go').onclick=()=>{const t=$('#lt').value,n=+$('#ln').value;
   if(t==='sent'){const ex=[];selGram().forEach(g=>g.ex.forEach(x=>ex.push({g,x})));if(ex.length<4){$('#go').textContent='Pick more lessons first';return}
    const qs=pick(ex,n).map(({g,x})=>{const d=pick(ex.filter(e=>e.x!==x),3).map(e=>e.x[1]);const all=shuf([x[1],...d]);
-    return{audio:x[0],prompt:`<button class="btn" data-say="${esc(x[0])}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">What does the sentence mean?</div>`,opts:all.map(esc),ans:all.indexOf(x[1]),explain:sent(x[0]),review:`${sent(x[0])}<div class="sm mut">${esc(x[1])}</div>`}});
+    return{audio:x[0],prompt:`<button class="btn" data-say="${esc(x[0])}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">What does the sentence mean?</div>`,opts:all.map(esc),ans:all.indexOf(x[1]),explain:sent(x[0]),note:gramNote(g),review:`${sent(x[0])}<div class="sm mut">${esc(x[1])}</div>`}});
    runMC(qs,{title:'Sentence listening',again:vListen});return}
   runMC(pick(selWords().filter(v=>v.pos!=='prop.'),n).map(v=>vocabQ(v,t)),{title:'Listening',again:vListen})}}
 
@@ -1308,16 +1328,16 @@ function vBuild(){const ex=[];selGram().forEach(g=>g.ex.forEach(x=>ex.push({g,x}
   $('#view').innerHTML=`<div class="row" style="justify-content:space-between"><span class="pill">Sentence builder</span><span class="sm mut">${i+1} / ${list.length}</span></div>
   <div class="card"><div class="sm mut">${esc(it.g.t)} · <span class="struct" style="margin:0">${esc(it.g.s)}</span></div><p style="font-size:18px">${esc(it.x[1])}</p>
   <div class="row" style="flex-wrap:nowrap"><div class="slot" id="ans" style="flex:1"></div><span class="hz" style="font-size:22px">${punct}</span></div><div class="chips" id="bank" style="margin-top:12px"></div>
-  <div class="row" style="margin-top:12px"><button class="btn" id="clr">Clear</button><button class="btn pri" id="chk">Check</button><button class="btn" id="skip">Show answer</button></div><div class="fb" id="fb"></div></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn" id="clr">Clear</button><button class="btn pri" id="chk">Check</button><button class="btn" id="skip">Show answer</button></div><div class="fb show" id="fb"></div></div>`;
   function draw(){$('#ans').innerHTML=built.map((o,k)=>`<button class="tok" data-b="${k}">${o.t}</button>`).join('');$('#bank').innerHTML=order.map((o,k)=>`<button class="tok ${built.includes(o)?'used':''}" data-o="${k}">${o.t}</button>`).join('')}
   $('#bank').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=order[+b.dataset.o];if(!built.includes(o)){built.push(o);draw()}};
   $('#ans').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;built.splice(+b.dataset.b,1);draw()};
   $('#clr').onclick=()=>{built=[];draw()};
   const next=()=>{i++;show()};
   $('#chk').onclick=()=>{if(built.length<toks.length){$('#fb').textContent='Use all the pieces first.';return}tries++;const s=built.map(o=>o.t).join('');
-   if(s===toks.join('')){if(tries===1)score++;bump('built');sfx.ok();addXP(tries===1?15:8,'sentence built');$('#fb').innerHTML=`<b style="color:var(--ok)">Correct!</b> ${sent(it.x[0])} ${spk(it.x[0])} <button class="btn pri" id="nx">Next →</button>`;say(it.x[0]);$('#nx').onclick=next}
+   if(s===toks.join('')){if(tries===1)score++;bump('built');sfx.ok();addXP(tries===1?15:8,'sentence built');$('#fb').innerHTML=`<b style="color:var(--ok)">Correct!</b> ${sent(it.x[0])} ${spk(it.x[0])} <button class="btn pri" id="nx">Next →</button>`+explUI(gramNote(it.g));say(it.x[0]);$('#nx').onclick=next}
    else {sfx.bad();$('#fb').innerHTML='<b style="color:var(--bad)">Not yet.</b> Tap words in the answer to remove them and try again.'}};
-  $('#skip').onclick=()=>{$('#fb').innerHTML=`${sent(it.x[0])} ${spk(it.x[0])} <button class="btn pri" id="nx">Next →</button>`;$('#nx').onclick=next};
+  $('#skip').onclick=()=>{$('#fb').innerHTML=`${sent(it.x[0])} ${spk(it.x[0])} <button class="btn pri" id="nx">Next →</button>`+explUI(gramNote(it.g));$('#nx').onclick=next};
   draw()}
  show()}
 
@@ -1547,7 +1567,7 @@ function sndCtl(key){const s=SND[key],r=rec&&rec.key===key,k=`data-key="${esc(ke
  return `<span class="row"><button class="chip" data-act="play" ${k}>▶ Play</button><button class="chip ${r?'rec':''}" data-act="rec" ${k}>${r?(rec.mr?'■ Stop and save':'Starting…'):'● Record'}</button><button class="chip" data-act="up" ${k}>Upload</button>${s?`<button class="chip" data-act="rm" ${k}>Remove sound</button>`:''}</span>`}
 const sndTag=key=>SND[key]?`<span class="pill">${esc(SND[key].name)}</span>`:'';
 function vSettings(){editId=null;
- $('#view').innerHTML=`<div class="card"><h3 style="margin-top:0">Pinyin</h3><label><input type="checkbox" id="pyc"> Show pinyin</label><p class="mut sm" style="margin-bottom:0">Turn this off to practise reading characters only. Mixed quizzes and the mock exam then skip pinyin questions. The 拼 button at the top does the same thing from any page.</p></div>
+ $('#view').innerHTML=`<div class="card"><h3 style="margin-top:0">Pinyin</h3><label><input type="checkbox" id="pyc"> Show pinyin</label><p class="mut sm" style="margin-bottom:0">Turn this off to practise reading characters only. The pinyin still appears once you have answered a question or flipped a card. Mixed quizzes and the mock exam then skip pinyin questions. The 拼 button at the top does the same thing from any page.</p></div>
  <div class="card"><h3 style="margin-top:0">Add your own words</h3><p class="mut sm">They join the flashcards, quizzes, listening and games. For pinyin you can type tone numbers: xiong2mao1 becomes xióngmāo.</p>
  <form id="wf" autocomplete="off"><div class="wform"><label>Chinese<input class="txt hz" id="wW" maxlength="20" placeholder="熊猫"></label><label>Pinyin<input class="txt" id="wP" maxlength="60" placeholder="xiong2mao1" autocapitalize="off" spellcheck="false"></label><label>English<input class="txt" id="wE" maxlength="80" placeholder="panda"></label>
  <label>Type<select id="wT">${POS.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></label><label>Put it in<select id="wL"><option value="${MINE}">My words</option>${LESSONS.map(l=>`<option value="${l.n}">Lesson ${l.n}</option>`).join('')}</select></label></div>
