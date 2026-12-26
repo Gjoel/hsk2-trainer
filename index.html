@@ -111,6 +111,10 @@ body.nopy .pyt:not(.show *),body.nopy .spy:not(.show *){display:none}
 .opy{display:block;font:14px/1.3 system-ui,sans-serif;color:var(--acc);margin-top:2px}
 body.nopy rt:not(.show *),body.nopy rp:not(.show *){display:none!important} /* pinyin added above characters by browser extensions */
 #pyb{flex:none;font-family:var(--hz);font-weight:600;min-width:0;padding:3px 9px}#pyb:not(.on){text-decoration:line-through;color:var(--mut)}
+/* sentences under new words */
+.radh{margin:3px 0}.radh .hz{font-size:17px}
+.wodx{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}.exg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px;margin-top:6px}
+.xr td{padding:0 6px 12px 16px}.xr .sent .hz{font-size:17px}.xr .ex{margin:6px 0}#nw tr:has(+.xr) td{border-bottom:none}.nox .xr{display:none}#nw.nox tr td{border-bottom:1px solid var(--line)}
 /* grammar notes */
 .gmore ul{margin:2px 0 8px;padding-left:20px}.gmore li{margin:3px 0}
 .gnote{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);line-height:1.6}.gnote p{margin:0 0 8px}
@@ -766,6 +770,850 @@ const SENT_RAW = `
 这条鱼有三斤重。|Zhè tiáo yú yǒu sān jīn zhòng.
 `;
 
+// Three example sentences for every lesson word, in VOCAB_RAW order (a # line starts the next word). sentence|pinyin|English
+const WORD_EX = `
+#帮忙
+你能帮忙吗？|Nǐ néng bāngmáng ma?|Can you help?
+朋友搬家，我去帮忙。|Péngyou bānjiā, wǒ qù bāngmáng.|My friend is moving house, so I'm going to help.
+谢谢你来帮忙。|Xièxie nǐ lái bāngmáng.|Thank you for coming to help.
+#不好意思
+不好意思，我来晚了。|Bù hǎoyìsi, wǒ lái wǎn le.|Sorry, I'm late.
+不好意思，请问洗手间在哪儿？|Bù hǎoyìsi, qǐngwèn xǐshǒujiān zài nǎr?|Excuse me, where is the toilet?
+他不好意思说。|Tā bù hǎoyìsi shuō.|He's too embarrassed to say it.
+#次
+我去过一次北京。|Wǒ qùguo yí cì Běijīng.|I've been to Beijing once.
+这是我第一次坐飞机。|Zhè shì wǒ dì-yī cì zuò fēijī.|This is my first time on a plane.
+请再说一次。|Qǐng zài shuō yí cì.|Please say it once more.
+#懂
+你懂汉语吗？|Nǐ dǒng Hànyǔ ma?|Do you understand Chinese?
+这个问题我不懂。|Zhège wèntí wǒ bù dǒng.|I don't understand this question.
+老师说的话我都听懂了。|Lǎoshī shuō de huà wǒ dōu tīngdǒng le.|I understood everything the teacher said.
+#给
+妈妈给我做饭。|Māma gěi wǒ zuòfàn.|Mum cooks for me.
+晚上我给你打电话。|Wǎnshang wǒ gěi nǐ dǎ diànhuà.|I'll call you this evening.
+我给女儿买了一本书。|Wǒ gěi nǚ'ér mǎile yì běn shū.|I bought a book for my daughter.
+#接
+我去机场接朋友。|Wǒ qù jīchǎng jiē péngyou.|I'm going to the airport to pick up a friend.
+你下班后来接我吧。|Nǐ xiàbān hòu lái jiē wǒ ba.|Come and pick me up after work.
+爸爸每天接我回家。|Bàba měi tiān jiē wǒ huí jiā.|Dad picks me up and takes me home every day.
+#介绍
+我来介绍一下，这是我的同学。|Wǒ lái jièshào yíxià, zhè shì wǒ de tóngxué.|Let me introduce my classmate.
+请你介绍一下自己。|Qǐng nǐ jièshào yíxià zìjǐ.|Please introduce yourself.
+他给我介绍了一个工作。|Tā gěi wǒ jièshàole yí ge gōngzuò.|He told me about a job.
+#就
+我现在就去。|Wǒ xiànzài jiù qù.|I'm going right now.
+他六点就起床了。|Tā liù diǎn jiù qǐchuáng le.|He was already up at six.
+你累了就休息吧。|Nǐ lèi le jiù xiūxi ba.|If you're tired, have a rest.
+#那
+那我们走吧。|Nà wǒmen zǒu ba.|In that case, let's go.
+你不想去？那我也不去了。|Nǐ bù xiǎng qù? Nà wǒ yě bú qù le.|You don't want to go? Then I won't go either.
+下雨了，那明天再去吧。|Xià yǔ le, nà míngtiān zài qù ba.|It's raining, so let's go tomorrow then.
+#让
+妈妈不让我喝咖啡。|Māma bú ràng wǒ hē kāfēi.|Mum doesn't let me drink coffee.
+医生让他多休息。|Yīshēng ràng tā duō xiūxi.|The doctor told him to rest more.
+让我看看你的手机。|Ràng wǒ kànkan nǐ de shǒujī.|Let me have a look at your phone.
+#旅游
+我喜欢旅游。|Wǒ xǐhuan lǚyóu.|I like travelling.
+明年我们想去中国旅游。|Míngnián wǒmen xiǎng qù Zhōngguó lǚyóu.|Next year we want to travel to China.
+他们在北京旅游了一个星期。|Tāmen zài Běijīng lǚyóule yí ge xīngqī.|They toured Beijing for a week.
+#已经
+我已经吃饭了。|Wǒ yǐjīng chīfàn le.|I've already eaten.
+他已经回家了。|Tā yǐjīng huí jiā le.|He has already gone home.
+我已经学了一年汉语。|Wǒ yǐjīng xuéle yì nián Hànyǔ.|I've already studied Chinese for a year.
+#意思
+这个字是什么意思？|Zhège zì shì shénme yìsi?|What does this character mean?
+我不懂你的意思。|Wǒ bù dǒng nǐ de yìsi.|I don't understand what you mean.
+这两个词的意思一样。|Zhè liǎng ge cí de yìsi yíyàng.|These two words have the same meaning.
+#有时
+我有时坐公交车上班。|Wǒ yǒushí zuò gōngjiāochē shàngbān.|I sometimes take the bus to work.
+他有时很忙。|Tā yǒushí hěn máng.|He's sometimes very busy.
+周末我有时在家看书。|Zhōumò wǒ yǒushí zài jiā kàn shū.|At weekends I sometimes read at home.
+#北京烤鸭
+我想吃北京烤鸭。|Wǒ xiǎng chī Běijīng Kǎoyā.|I want to eat Peking Duck.
+这家饭馆的北京烤鸭很好吃。|Zhè jiā fànguǎn de Běijīng Kǎoyā hěn hǎochī.|The Peking Duck at this restaurant is delicious.
+你吃过北京烤鸭吗？|Nǐ chīguo Běijīng Kǎoyā ma?|Have you ever had Peking Duck?
+#啊
+这个苹果真大啊！|Zhège píngguǒ zhēn dà a!|What a big apple!
+是啊，今天太热了。|Shì a, jīntiān tài rè le.|Yes, it's too hot today.
+你怎么还不睡觉啊？|Nǐ zěnme hái bú shuìjiào a?|Why aren't you asleep yet?
+#别
+别说话，他在睡觉。|Bié shuōhuà, tā zài shuìjiào.|Don't talk, he's sleeping.
+外面很冷，别出去。|Wàimiàn hěn lěng, bié chūqù.|It's cold outside, don't go out.
+别忘了带手机。|Bié wàngle dài shǒujī.|Don't forget to bring your phone.
+#车站
+车站离我家很近。|Chēzhàn lí wǒ jiā hěn jìn.|The station is close to my home.
+我在车站等你。|Wǒ zài chēzhàn děng nǐ.|I'll wait for you at the station.
+请问，车站怎么走？|Qǐngwèn, chēzhàn zěnme zǒu?|Excuse me, how do I get to the station?
+#打车
+太晚了，我们打车回家吧。|Tài wǎn le, wǒmen dǎchē huí jiā ba.|It's too late, let's take a taxi home.
+打车去机场多少钱？|Dǎchē qù jīchǎng duōshao qián?|How much is a taxi to the airport?
+他每天打车上班。|Tā měi tiān dǎchē shàngbān.|He takes a taxi to work every day.
+#但
+我想去，但没时间。|Wǒ xiǎng qù, dàn méi shíjiān.|I want to go, but I don't have time.
+这件衣服很好看，但太贵了。|Zhè jiàn yīfu hěn hǎokàn, dàn tài guì le.|This top looks nice, but it's too expensive.
+他很累，但很高兴。|Tā hěn lèi, dàn hěn gāoxìng.|He's tired but happy.
+#公交车
+我坐公交车去学校。|Wǒ zuò gōngjiāochē qù xuéxiào.|I go to school by bus.
+公交车来了，快上车！|Gōngjiāochē lái le, kuài shàng chē!|The bus is here, get on quickly!
+公交车上人很多。|Gōngjiāochē shang rén hěn duō.|There are a lot of people on the bus.
+#过来
+你过来看看。|Nǐ guòlái kànkan.|Come over and have a look.
+请过来一下。|Qǐng guòlái yíxià.|Please come here for a moment.
+那只狗过来了。|Nà zhī gǒu guòlái le.|That dog is coming over.
+#还是
+太远了，我们还是打车吧。|Tài yuǎn le, wǒmen háishi dǎchē ba.|It's too far, we'd better take a taxi.
+你喝茶还是喝水？|Nǐ hē chá háishi hē shuǐ?|Do you want tea or water?
+你今天去还是明天去？|Nǐ jīntiān qù háishi míngtiān qù?|Are you going today or tomorrow?
+#间
+我家有三间房。|Wǒ jiā yǒu sān jiān fáng.|My home has three rooms.
+这间教室很大。|Zhè jiān jiàoshì hěn dà.|This classroom is big.
+那间房子没有人住。|Nà jiān fángzi méiyǒu rén zhù.|Nobody lives in that house.
+#教室
+学生们在教室里上课。|Xuéshengmen zài jiàoshì li shàngkè.|The students are having class in the classroom.
+教室里没有人。|Jiàoshì li méiyǒu rén.|There's nobody in the classroom.
+我们的教室在二楼。|Wǒmen de jiàoshì zài èr lóu.|Our classroom is on the second floor.
+#名
+我们班有二十名学生。|Wǒmen bān yǒu èrshí míng xuésheng.|There are twenty students in our class.
+他是一名医生。|Tā shì yì míng yīshēng.|He is a doctor.
+学校有五十名老师。|Xuéxiào yǒu wǔshí míng lǎoshī.|The school has fifty teachers.
+#票
+我买了两张电影票。|Wǒ mǎile liǎng zhāng diànyǐng piào.|I bought two film tickets.
+火车票多少钱？|Huǒchē piào duōshao qián?|How much is a train ticket?
+票已经卖完了。|Piào yǐjīng màiwán le.|The tickets are already sold out.
+#外国
+他有很多外国朋友。|Tā yǒu hěn duō wàiguó péngyou.|He has many foreign friends.
+我喜欢看外国电影。|Wǒ xǐhuan kàn wàiguó diànyǐng.|I like watching foreign films.
+姐姐在外国工作。|Jiějie zài wàiguó gōngzuò.|My older sister works abroad.
+#万
+这个手机一万块钱。|Zhège shǒujī yí wàn kuài qián.|This phone costs ten thousand yuan.
+这个大学有两万名学生。|Zhège dàxué yǒu liǎng wàn míng xuésheng.|This university has twenty thousand students.
+这辆车要十万块。|Zhè liàng chē yào shíwàn kuài.|This car costs a hundred thousand yuan.
+#网上
+我在网上买衣服。|Wǒ zài wǎngshang mǎi yīfu.|I buy clothes online.
+网上的东西很便宜。|Wǎngshang de dōngxi hěn piányi.|Things online are cheap.
+你可以在网上学汉语。|Nǐ kěyǐ zài wǎngshang xué Hànyǔ.|You can learn Chinese online.
+#远
+我家离学校很远。|Wǒ jiā lí xuéxiào hěn yuǎn.|My home is far from the school.
+机场远不远？|Jīchǎng yuǎn bu yuǎn?|Is the airport far?
+医院不远，我们走路去吧。|Yīyuàn bù yuǎn, wǒmen zǒulù qù ba.|The hospital isn't far, let's walk there.
+#北京大学
+我哥哥在北京大学读书。|Wǒ gēge zài Běijīng Dàxué dúshū.|My older brother studies at Peking University.
+北京大学很漂亮。|Běijīng Dàxué hěn piàoliang.|Peking University is beautiful.
+去北京大学坐几路车？|Qù Běijīng Dàxué zuò jǐ lù chē?|Which bus goes to Peking University?
+#不错
+你的汉语不错。|Nǐ de Hànyǔ búcuò.|Your Chinese is pretty good.
+这家饭馆的菜很不错。|Zhè jiā fànguǎn de cài hěn búcuò.|The food at this restaurant is very good.
+今天天气不错，我们出去玩吧。|Jīntiān tiānqì búcuò, wǒmen chūqù wán ba.|The weather's nice today, let's go out and have fun.
+#出去
+我想出去走走。|Wǒ xiǎng chūqù zǒuzou.|I want to go out for a walk.
+他出去买东西了。|Tā chūqù mǎi dōngxi le.|He's gone out to buy things.
+下雨了，别出去。|Xià yǔ le, bié chūqù.|It's raining, don't go out.
+#回来
+爸爸几点回来？|Bàba jǐ diǎn huílái?|What time is Dad coming back?
+他一会儿就回来。|Tā yíhuìr jiù huílái.|He'll be back in a little while.
+姐姐昨天从中国回来了。|Jiějie zuótiān cóng Zhōngguó huílái le.|My older sister came back from China yesterday.
+#回去
+太晚了，我要回去了。|Tài wǎn le, wǒ yào huíqù le.|It's late, I have to go back.
+你自己回去吧。|Nǐ zìjǐ huíqù ba.|Go back by yourself.
+我们坐地铁回去。|Wǒmen zuò dìtiě huíqù.|We're going back by subway.
+#累
+我今天很累。|Wǒ jīntiān hěn lèi.|I'm tired today.
+你累不累？|Nǐ lèi bu lèi?|Are you tired?
+工作太多，他累坏了。|Gōngzuò tài duō, tā lèihuài le.|He has too much work and is worn out.
+#每
+我每天学习汉语。|Wǒ měi tiān xuéxí Hànyǔ.|I study Chinese every day.
+每个人都有名字。|Měi ge rén dōu yǒu míngzi.|Everyone has a name.
+他每个星期天都去看奶奶。|Tā měi ge xīngqītiān dōu qù kàn nǎinai.|He goes to see his grandma every Sunday.
+#拿
+他手里拿着一本书。|Tā shǒu li názhe yì běn shū.|He's holding a book in his hand.
+请帮我拿一下杯子。|Qǐng bāng wǒ ná yíxià bēizi.|Please pass me the cup.
+东西太多了，我拿不了。|Dōngxi tài duō le, wǒ ná bu liǎo.|There are too many things, I can't carry them.
+#手
+吃饭前要洗手。|Chīfàn qián yào xǐ shǒu.|Wash your hands before eating.
+她的手很小。|Tā de shǒu hěn xiǎo.|Her hands are small.
+你手里是什么？|Nǐ shǒu li shì shénme?|What's in your hand?
+#送
+朋友送我一本书。|Péngyou sòng wǒ yì běn shū.|A friend gave me a book.
+我送你回家吧。|Wǒ sòng nǐ huí jiā ba.|Let me take you home.
+他去机场送女朋友。|Tā qù jīchǎng sòng nǚpéngyou.|He went to the airport to see his girlfriend off.
+#完
+我吃完了。|Wǒ chīwán le.|I've finished eating.
+作业写完了吗？|Zuòyè xiěwán le ma?|Have you finished your homework?
+这本书我看完了。|Zhè běn shū wǒ kànwán le.|I've finished reading this book.
+#为什么
+你为什么学汉语？|Nǐ wèi shénme xué Hànyǔ?|Why are you learning Chinese?
+他为什么没来？|Tā wèi shénme méi lái?|Why didn't he come?
+为什么这么贵？|Wèi shénme zhème guì?|Why is it so expensive?
+#洗
+我去洗一下苹果。|Wǒ qù xǐ yíxià píngguǒ.|I'll go and wash the apples.
+妈妈在洗衣服。|Māma zài xǐ yīfu.|Mum is washing clothes.
+杯子洗好了。|Bēizi xǐhǎo le.|The cups have been washed.
+#一起
+我们一起去吃饭吧。|Wǒmen yìqǐ qù chīfàn ba.|Let's go and eat together.
+他们一起学习汉语。|Tāmen yìqǐ xuéxí Hànyǔ.|They study Chinese together.
+你想跟我一起去吗？|Nǐ xiǎng gēn wǒ yìqǐ qù ma?|Do you want to go with me?
+#这么
+今天怎么这么冷？|Jīntiān zěnme zhème lěng?|Why is it so cold today?
+你怎么买了这么多水果？|Nǐ zěnme mǎile zhème duō shuǐguǒ?|Why did you buy so much fruit?
+这个字这么写。|Zhège zì zhème xiě.|This character is written like this.
+#自己
+他自己做饭。|Tā zìjǐ zuòfàn.|He cooks for himself.
+这是我自己画的。|Zhè shì wǒ zìjǐ huà de.|I drew this myself.
+孩子会自己穿衣服了。|Háizi huì zìjǐ chuān yīfu le.|The child can get dressed on their own now.
+#白色
+我喜欢白色的衣服。|Wǒ xǐhuan báisè de yīfu.|I like white clothes.
+那只白色的猫是我的。|Nà zhī báisè de māo shì wǒ de.|That white cat is mine.
+他买了一件白色的衣服。|Tā mǎile yí jiàn báisè de yīfu.|He bought a white top.
+#黑色
+他穿着黑色的裤子。|Tā chuānzhe hēisè de kùzi.|He's wearing black trousers.
+我的手机是黑色的。|Wǒ de shǒujī shì hēisè de.|My phone is black.
+你喜欢黑色还是白色？|Nǐ xǐhuan hēisè háishi báisè?|Do you like black or white?
+#红色
+她买了一个红色的书包。|Tā mǎile yí ge hóngsè de shūbāo.|She bought a red schoolbag.
+红色的苹果很好吃。|Hóngsè de píngguǒ hěn hǎochī.|Red apples are tasty.
+过年时大家喜欢穿红色。|Guònián shí dàjiā xǐhuan chuān hóngsè.|People like to wear red at Chinese New Year.
+#绿色
+我的杯子是绿色的。|Wǒ de bēizi shì lǜsè de.|My cup is green.
+她穿绿色很好看。|Tā chuān lǜsè hěn hǎokàn.|She looks good in green.
+那条绿色的裤子多少钱？|Nà tiáo lǜsè de kùzi duōshao qián?|How much are those green trousers?
+#颜色
+你喜欢什么颜色？|Nǐ xǐhuan shénme yánsè?|What colour do you like?
+这个颜色很漂亮。|Zhège yánsè hěn piàoliang.|This colour is beautiful.
+这件衣服有几种颜色？|Zhè jiàn yīfu yǒu jǐ zhǒng yánsè?|How many colours does this top come in?
+#更
+今天冷，明天更冷。|Jīntiān lěng, míngtiān gèng lěng.|Today is cold, and tomorrow will be even colder.
+我更喜欢喝茶。|Wǒ gèng xǐhuan hē chá.|I prefer drinking tea.
+坐地铁更快。|Zuò dìtiě gèng kuài.|Taking the subway is faster.
+#过去
+我们过去看看吧。|Wǒmen guòqù kànkan ba.|Let's go over and have a look.
+你先过去，我一会儿就来。|Nǐ xiān guòqù, wǒ yíhuìr jiù lái.|You go over first, I'll come in a moment.
+一辆公交车过去了。|Yí liàng gōngjiāochē guòqù le.|A bus went past.
+#过
+我去过中国。|Wǒ qùguo Zhōngguó.|I've been to China.
+你看过这个电影吗？|Nǐ kànguo zhège diànyǐng ma?|Have you seen this film?
+我没学过汉语。|Wǒ méi xuéguo Hànyǔ.|I've never studied Chinese.
+#进去
+外面冷，我们进去吧。|Wàimiàn lěng, wǒmen jìnqù ba.|It's cold outside, let's go in.
+老师在里面，你进去吧。|Lǎoshī zài lǐmiàn, nǐ jìnqù ba.|The teacher is inside, go on in.
+我可以进去吗？|Wǒ kěyǐ jìnqù ma?|May I go in?
+#裤子
+这条裤子太长了。|Zhè tiáo kùzi tài cháng le.|These trousers are too long.
+我想买一条裤子。|Wǒ xiǎng mǎi yì tiáo kùzi.|I want to buy a pair of trousers.
+你的裤子在床上。|Nǐ de kùzi zài chuáng shang.|Your trousers are on the bed.
+#商场
+我们去商场买衣服。|Wǒmen qù shāngchǎng mǎi yīfu.|We're going to the mall to buy clothes.
+商场几点开门？|Shāngchǎng jǐ diǎn kāimén?|What time does the mall open?
+那个商场很大。|Nàge shāngchǎng hěn dà.|That mall is big.
+#试
+我可以试一下吗？|Wǒ kěyǐ shì yíxià ma?|Can I try it on?
+你试试这条裤子。|Nǐ shìshi zhè tiáo kùzi.|Try these trousers on.
+我试了三件衣服，都不喜欢。|Wǒ shìle sān jiàn yīfu, dōu bù xǐhuan.|I tried on three tops and didn't like any.
+#书包
+书包里有很多书。|Shūbāo li yǒu hěn duō shū.|There are many books in the schoolbag.
+他的书包是新的。|Tā de shūbāo shì xīn de.|His schoolbag is new.
+你的书包在椅子上。|Nǐ de shūbāo zài yǐzi shang.|Your schoolbag is on the chair.
+#所以
+下雨了，所以我没去。|Xià yǔ le, suǒyǐ wǒ méi qù.|It rained, so I didn't go.
+我病了，所以没上班。|Wǒ bìng le, suǒyǐ méi shàngbān.|I was ill, so I didn't go to work.
+因为喜欢中国，所以我学汉语。|Yīnwèi xǐhuan Zhōngguó, suǒyǐ wǒ xué Hànyǔ.|I'm learning Chinese because I like China.
+#条
+这条路很长。|Zhè tiáo lù hěn cháng.|This road is long.
+我买了两条鱼。|Wǒ mǎile liǎng tiáo yú.|I bought two fish.
+那条裤子很便宜。|Nà tiáo kùzi hěn piányi.|Those trousers are cheap.
+#因为
+因为下雪，所以很冷。|Yīnwèi xià xuě, suǒyǐ hěn lěng.|It's cold because it's snowing.
+因为太贵了，我没买。|Yīnwèi tài guì le, wǒ méi mǎi.|I didn't buy it because it was too expensive.
+他没来，因为他病了。|Tā méi lái, yīnwèi tā bìng le.|He didn't come because he was ill.
+#等
+请等一下。|Qǐng děng yíxià.|Please wait a moment.
+我在门口等你。|Wǒ zài ménkǒu děng nǐ.|I'll wait for you at the entrance.
+我们等了半个小时。|Wǒmen děngle bàn ge xiǎoshí.|We waited for half an hour.
+#跟
+我跟朋友去看电影。|Wǒ gēn péngyou qù kàn diànyǐng.|I'm going to see a film with a friend.
+你跟谁一起来的？|Nǐ gēn shéi yìqǐ lái de?|Who did you come with?
+我想跟你说件事。|Wǒ xiǎng gēn nǐ shuō jiàn shì.|I want to tell you something.
+#进来
+请进来坐。|Qǐng jìnlái zuò.|Please come in and sit down.
+老师进来了。|Lǎoshī jìnlái le.|The teacher came in.
+外面冷，快进来！|Wàimiàn lěng, kuài jìnlái!|It's cold outside, come in quickly!
+#酒店
+我们住在酒店里。|Wǒmen zhù zài jiǔdiàn li.|We're staying at a hotel.
+这个酒店很贵。|Zhège jiǔdiàn hěn guì.|This hotel is expensive.
+酒店离机场不远。|Jiǔdiàn lí jīchǎng bù yuǎn.|The hotel isn't far from the airport.
+#快
+他跑得很快。|Tā pǎo de hěn kuài.|He runs fast.
+快来吃饭！|Kuài lái chīfàn!|Come and eat, quick!
+快下雨了。|Kuài xià yǔ le.|It's going to rain soon.
+#礼物
+这是给你的礼物。|Zhè shì gěi nǐ de lǐwù.|This is a present for you.
+我想给妈妈买礼物。|Wǒ xiǎng gěi māma mǎi lǐwù.|I want to buy a present for Mum.
+谢谢你的礼物！|Xièxie nǐ de lǐwù!|Thank you for your present!
+#面
+我中午吃面。|Wǒ zhōngwǔ chī miàn.|I have noodles for lunch.
+奶奶做的面很好吃。|Nǎinai zuò de miàn hěn hǎochī.|The noodles Grandma makes are delicious.
+你想吃面还是吃米饭？|Nǐ xiǎng chī miàn háishi chī mǐfàn?|Do you want noodles or rice?
+#奶茶
+我想喝奶茶。|Wǒ xiǎng hē nǎichá.|I want to drink bubble tea.
+这杯奶茶太贵了。|Zhè bēi nǎichá tài guì le.|This cup of bubble tea is too expensive.
+她每天喝一杯奶茶。|Tā měi tiān hē yì bēi nǎichá.|She drinks a cup of bubble tea every day.
+#奶奶
+奶奶今年八十岁了。|Nǎinai jīnnián bāshí suì le.|Grandma is eighty this year.
+我奶奶喜欢看电视。|Wǒ nǎinai xǐhuan kàn diànshì.|My grandma likes watching TV.
+星期天我去看奶奶。|Xīngqītiān wǒ qù kàn nǎinai.|I'm going to see Grandma on Sunday.
+#上来
+我在楼上，你上来吧。|Wǒ zài lóu shàng, nǐ shànglái ba.|I'm upstairs, come up.
+他上来了。|Tā shànglái le.|He's come up.
+请你上来一下。|Qǐng nǐ shànglái yíxià.|Please come up for a moment.
+#上去
+他在五楼，我们上去吧。|Tā zài wǔ lóu, wǒmen shàngqù ba.|He's on the fifth floor, let's go up.
+你先上去，我等一下朋友。|Nǐ xiān shàngqù, wǒ děng yíxià péngyou.|You go up first, I'll wait for my friend.
+太高了，我不想上去。|Tài gāo le, wǒ bù xiǎng shàngqù.|It's too high, I don't want to go up.
+#下来
+我在楼下等你，快下来！|Wǒ zài lóuxià děng nǐ, kuài xiàlái!|I'm waiting downstairs, come down quickly!
+小猫不想下来。|Xiǎo māo bù xiǎng xiàlái.|The kitten doesn't want to come down.
+他从楼上下来了。|Tā cóng lóushàng xiàlái le.|He came down from upstairs.
+#下面
+猫在桌子下面。|Māo zài zhuōzi xiàmian.|The cat is under the table.
+椅子下面有一本书。|Yǐzi xiàmian yǒu yì běn shū.|There's a book under the chair.
+你的鞋在床下面。|Nǐ de xié zài chuáng xiàmian.|Your shoes are under the bed.
+#下去
+朋友来了，我下去接他。|Péngyou lái le, wǒ xiàqù jiē tā.|My friend is here, I'll go down to meet him.
+他们已经下去了。|Tāmen yǐjīng xiàqù le.|They've already gone down.
+我们一起下去吧。|Wǒmen yìqǐ xiàqù ba.|Let's go down together.
+#爷爷
+爷爷每天早上看书。|Yéye měi tiān zǎoshang kàn shū.|Grandpa reads every morning.
+我爷爷是医生。|Wǒ yéye shì yīshēng.|My grandpa is a doctor.
+爷爷和奶奶住在北京。|Yéye hé nǎinai zhù zài Běijīng.|Grandpa and Grandma live in Beijing.
+#一会儿
+请等一会儿。|Qǐng děng yíhuìr.|Please wait a little while.
+我想休息一会儿。|Wǒ xiǎng xiūxi yíhuìr.|I want to rest for a bit.
+我们一会儿见。|Wǒmen yíhuìr jiàn.|See you in a bit.
+#准备
+妈妈在准备晚饭。|Māma zài zhǔnbèi wǎnfàn.|Mum is preparing dinner.
+你准备好了吗？|Nǐ zhǔnbèi hǎo le ma?|Are you ready?
+我准备明年去中国。|Wǒ zhǔnbèi míngnián qù Zhōngguó.|I'm planning to go to China next year.
+#走
+我们走吧。|Wǒmen zǒu ba.|Let's go.
+他已经走了。|Tā yǐjīng zǒu le.|He's already left.
+从这儿走到学校要十分钟。|Cóng zhèr zǒudào xuéxiào yào shí fēnzhōng.|It takes ten minutes to walk to school from here.
+#长
+她的头发很长。|Tā de tóufa hěn cháng.|Her hair is long.
+这条路很长。|Zhè tiáo lù hěn cháng.|This road is long.
+你等了多长时间？|Nǐ děngle duō cháng shíjiān?|How long did you wait?
+#床
+猫在床上睡觉。|Māo zài chuáng shang shuìjiào.|The cat is sleeping on the bed.
+这张床很舒服。|Zhè zhāng chuáng hěn shūfu.|This bed is comfortable.
+房间里有两张床。|Fángjiān li yǒu liǎng zhāng chuáng.|There are two beds in the room.
+#蛋糕
+妈妈给我做了一个蛋糕。|Māma gěi wǒ zuòle yí ge dàngāo.|Mum made me a cake.
+这个蛋糕真好吃！|Zhège dàngāo zhēn hǎochī!|This cake is really tasty!
+生日要吃蛋糕。|Shēngrì yào chī dàngāo.|You have to eat cake on your birthday.
+#地
+她高兴地笑了。|Tā gāoxìng de xiào le.|She smiled happily.
+请慢慢地说。|Qǐng mànmàn de shuō.|Please speak slowly.
+孩子们快乐地唱歌。|Háizimen kuàilè de chàng gē.|The children are singing happily.
+#打开
+请打开书。|Qǐng dǎkāi shū.|Please open your books.
+太热了，打开门吧。|Tài rè le, dǎkāi mén ba.|It's too hot, open the door.
+他打开电脑，开始工作。|Tā dǎkāi diànnǎo, kāishǐ gōngzuò.|He turned on the computer and started work.
+#过
+今天我过生日。|Jīntiān wǒ guò shēngrì.|I'm celebrating my birthday today.
+你周末过得怎么样？|Nǐ zhōumò guò de zěnmeyàng?|How was your weekend?
+我们在北京过新年。|Wǒmen zài Běijīng guò xīnnián.|We're spending New Year in Beijing.
+#画
+我女儿喜欢画画。|Wǒ nǚ'ér xǐhuan huà huà.|My daughter likes drawing.
+他画了一只猫。|Tā huàle yì zhī māo.|He drew a cat.
+这张画很漂亮。|Zhè zhāng huà hěn piàoliang.|This painting is beautiful.
+#画笔
+我的画笔在哪儿？|Wǒ de huàbǐ zài nǎr?|Where is my paintbrush?
+他买了三支新画笔。|Tā mǎile sān zhī xīn huàbǐ.|He bought three new paintbrushes.
+爸爸送我一些画笔。|Bàba sòng wǒ yìxiē huàbǐ.|Dad gave me some paintbrushes.
+#快乐
+祝你生日快乐！|Zhù nǐ shēngrì kuàilè!|Happy birthday to you!
+新年快乐！|Xīnnián kuàilè!|Happy New Year!
+孩子们玩得很快乐。|Háizimen wán de hěn kuàilè.|The children had a happy time playing.
+#肉
+我不吃肉。|Wǒ bù chī ròu.|I don't eat meat.
+这个菜里有肉吗？|Zhège cài li yǒu ròu ma?|Is there meat in this dish?
+妈妈去超市买肉了。|Māma qù chāoshì mǎi ròu le.|Mum has gone to the supermarket to buy meat.
+#生日
+今天是我的生日。|Jīntiān shì wǒ de shēngrì.|Today is my birthday.
+你的生日是几月几号？|Nǐ de shēngrì shì jǐ yuè jǐ hào?|When is your birthday?
+我忘了她的生日。|Wǒ wàngle tā de shēngrì.|I forgot her birthday.
+#舒服
+这个椅子很舒服。|Zhège yǐzi hěn shūfu.|This chair is comfortable.
+我今天不太舒服。|Wǒ jīntiān bú tài shūfu.|I don't feel very well today.
+这件衣服穿着很舒服。|Zhè jiàn yīfu chuānzhe hěn shūfu.|This top is comfortable to wear.
+#忘
+我忘了他的名字。|Wǒ wàngle tā de míngzi.|I forgot his name.
+别忘了给我打电话。|Bié wàngle gěi wǒ dǎ diànhuà.|Don't forget to call me.
+对不起，我忘了。|Duìbuqǐ, wǒ wàng le.|Sorry, I forgot.
+#鱼
+我喜欢吃鱼。|Wǒ xǐhuan chī yú.|I like eating fish.
+水里有很多鱼。|Shuǐ li yǒu hěn duō yú.|There are many fish in the water.
+这条鱼真大！|Zhè tiáo yú zhēn dà!|This fish is really big!
+#爱好
+你的爱好是什么？|Nǐ de àihào shì shénme?|What's your hobby?
+我的爱好是画画。|Wǒ de àihào shì huà huà.|My hobby is drawing.
+他有很多爱好。|Tā yǒu hěn duō àihào.|He has many hobbies.
+#从
+我从英国来。|Wǒ cóng Yīngguó lái.|I come from the UK.
+我们从星期一到星期五上课。|Wǒmen cóng xīngqīyī dào xīngqīwǔ shàngkè.|We have class from Monday to Friday.
+从我家到公司很远。|Cóng wǒ jiā dào gōngsī hěn yuǎn.|It's far from my home to the office.
+#打
+你会打篮球吗？|Nǐ huì dǎ lánqiú ma?|Can you play basketball?
+下课后我们去打球吧。|Xiàkè hòu wǒmen qù dǎ qiú ba.|Let's go and play ball after class.
+他打得很好。|Tā dǎ de hěn hǎo.|He plays well.
+#得
+他说得很快。|Tā shuō de hěn kuài.|He speaks fast.
+你写得真好！|Nǐ xiě de zhēn hǎo!|You write really well!
+昨天我睡得很晚。|Zuótiān wǒ shuì de hěn wǎn.|I went to bed late yesterday.
+#开始
+电影几点开始？|Diànyǐng jǐ diǎn kāishǐ?|What time does the film start?
+我们开始上课吧。|Wǒmen kāishǐ shàngkè ba.|Let's start the class.
+他从去年开始学汉语。|Tā cóng qùnián kāishǐ xué Hànyǔ.|He started learning Chinese last year.
+#篮球
+我喜欢看篮球。|Wǒ xǐhuan kàn lánqiú.|I like watching basketball.
+他每天下午打篮球。|Tā měi tiān xiàwǔ dǎ lánqiú.|He plays basketball every afternoon.
+这个篮球是谁的？|Zhège lánqiú shì shéi de?|Whose basketball is this?
+#跑
+那个孩子跑得真快。|Nàge háizi pǎo de zhēn kuài.|That child runs really fast.
+别跑，慢慢走。|Bié pǎo, mànmàn zǒu.|Don't run, walk slowly.
+小狗跑出去了。|Xiǎo gǒu pǎo chūqù le.|The puppy ran out.
+#跑步
+我每天早上跑步。|Wǒ měi tiān zǎoshang pǎobù.|I go running every morning.
+你喜欢跑步吗？|Nǐ xǐhuan pǎobù ma?|Do you like running?
+他们在学校里跑步。|Tāmen zài xuéxiào li pǎobù.|They're running at school.
+#球
+孩子们在玩球。|Háizimen zài wán qiú.|The children are playing with a ball.
+球在桌子下面。|Qiú zài zhuōzi xiàmian.|The ball is under the table.
+我买了一个新球。|Wǒ mǎile yí ge xīn qiú.|I bought a new ball.
+#踢
+我们去踢足球吧。|Wǒmen qù tī zúqiú ba.|Let's go and play football.
+他踢得很好。|Tā tī de hěn hǎo.|He plays football well.
+别踢我的椅子。|Bié tī wǒ de yǐzi.|Don't kick my chair.
+#往
+请往前走。|Qǐng wǎng qián zǒu.|Please walk forward.
+往右走就到了。|Wǎng yòu zǒu jiù dào le.|Go right and you'll be there.
+他往学校跑去了。|Tā wǎng xuéxiào pǎoqù le.|He ran off towards the school.
+#游
+鱼在水里游。|Yú zài shuǐ li yóu.|Fish swim in the water.
+他游得很快。|Tā yóu de hěn kuài.|He swims fast.
+我游了一个小时。|Wǒ yóule yí ge xiǎoshí.|I swam for an hour.
+#游泳
+我不会游泳。|Wǒ bú huì yóuyǒng.|I can't swim.
+夏天我们经常去游泳。|Xiàtiān wǒmen jīngcháng qù yóuyǒng.|We often go swimming in summer.
+她在学游泳。|Tā zài xué yóuyǒng.|She's learning to swim.
+#运动
+你喜欢什么运动？|Nǐ xǐhuan shénme yùndòng?|What sport do you like?
+爸爸每天运动半个小时。|Bàba měi tiān yùndòng bàn ge xiǎoshí.|Dad exercises for half an hour every day.
+多运动对身体好。|Duō yùndòng duì shēntǐ hǎo.|Exercising more is good for your health.
+#足球
+我弟弟喜欢踢足球。|Wǒ dìdi xǐhuan tī zúqiú.|My younger brother likes playing football.
+今天晚上有足球，你看吗？|Jīntiān wǎnshang yǒu zúqiú, nǐ kàn ma?|There's football on tonight, are you watching?
+这个足球是新买的。|Zhège zúqiú shì xīn mǎi de.|This football is newly bought.
+#爱情片
+姐姐喜欢看爱情片。|Jiějie xǐhuan kàn àiqíngpiàn.|My older sister likes watching romance films.
+这个爱情片很好看。|Zhège àiqíngpiàn hěn hǎokàn.|This romance film is good.
+我不太喜欢爱情片。|Wǒ bú tài xǐhuan àiqíngpiàn.|I don't really like romance films.
+#比
+哥哥比我高。|Gēge bǐ wǒ gāo.|My older brother is taller than me.
+今天比昨天冷。|Jīntiān bǐ zuótiān lěng.|Today is colder than yesterday.
+这个比那个便宜。|Zhège bǐ nàge piányi.|This one is cheaper than that one.
+#但是
+我想买，但是没有钱。|Wǒ xiǎng mǎi, dànshì méiyǒu qián.|I want to buy it, but I have no money.
+汉字很难，但是很有意思。|Hànzì hěn nán, dànshì hěn yǒu yìsi.|Chinese characters are hard but interesting.
+他很忙，但是每天都运动。|Tā hěn máng, dànshì měi tiān dōu yùndòng.|He's busy, but he exercises every day.
+#点
+我们点菜吧。|Wǒmen diǎn cài ba.|Let's order.
+你想点什么？|Nǐ xiǎng diǎn shénme?|What would you like to order?
+我点了一杯咖啡。|Wǒ diǎnle yì bēi kāfēi.|I ordered a cup of coffee.
+#饭馆
+这家饭馆很有名。|Zhè jiā fànguǎn hěn yǒumíng.|This restaurant is famous.
+我们去饭馆吃饭吧。|Wǒmen qù fànguǎn chīfàn ba.|Let's go and eat at a restaurant.
+饭馆里人很多。|Fànguǎn li rén hěn duō.|There are a lot of people in the restaurant.
+#花
+这些花真漂亮。|Zhèxiē huā zhēn piàoliang.|These flowers are really beautiful.
+他送我一些花。|Tā sòng wǒ yìxiē huā.|He gave me some flowers.
+买书花了我一百块钱。|Mǎi shū huāle wǒ yìbǎi kuài qián.|Buying books cost me a hundred yuan.
+#记得
+你还记得我吗？|Nǐ hái jìde wǒ ma?|Do you still remember me?
+我不记得他的名字了。|Wǒ bú jìde tā de míngzi le.|I don't remember his name any more.
+记得给我打电话。|Jìde gěi wǒ dǎ diànhuà.|Remember to call me.
+#妻子
+他的妻子是老师。|Tā de qīzi shì lǎoshī.|His wife is a teacher.
+我和妻子一起做饭。|Wǒ hé qīzi yìqǐ zuòfàn.|My wife and I cook together.
+他给妻子买了一件衣服。|Tā gěi qīzi mǎile yí jiàn yīfu.|He bought his wife a top.
+#手表
+这个手表很贵。|Zhège shǒubiǎo hěn guì.|This watch is expensive.
+我的手表坏了。|Wǒ de shǒubiǎo huài le.|My watch is broken.
+爸爸送我一个手表。|Bàba sòng wǒ yí ge shǒubiǎo.|Dad gave me a watch.
+#虽然
+虽然很累，但是我很高兴。|Suīrán hěn lèi, dànshì wǒ hěn gāoxìng.|Although I'm tired, I'm happy.
+虽然下雨，但是他还是来了。|Suīrán xià yǔ, dànshì tā háishi lái le.|Although it was raining, he still came.
+虽然不贵，但是很好用。|Suīrán bú guì, dànshì hěn hǎoyòng.|It isn't expensive, but it works well.
+#有意思
+这本书很有意思。|Zhè běn shū hěn yǒu yìsi.|This book is interesting.
+学汉语很有意思。|Xué Hànyǔ hěn yǒu yìsi.|Learning Chinese is interesting.
+昨天的电影没有意思。|Zuótiān de diànyǐng méi yǒu yìsi.|Yesterday's film wasn't interesting.
+#右
+请往右走。|Qǐng wǎng yòu zǒu.|Please go right.
+他用右手写字。|Tā yòng yòu shǒu xiě zì.|He writes with his right hand.
+右面是一家书店。|Yòu miàn shì yì jiā shūdiàn.|On the right is a bookshop.
+#右边
+医院在学校的右边。|Yīyuàn zài xuéxiào de yòubian.|The hospital is to the right of the school.
+右边的人是我哥哥。|Yòubian de rén shì wǒ gēge.|The person on the right is my older brother.
+你坐我右边吧。|Nǐ zuò wǒ yòubian ba.|Sit on my right.
+#丈夫
+她丈夫是医生。|Tā zhàngfu shì yīshēng.|Her husband is a doctor.
+我丈夫会做饭。|Wǒ zhàngfu huì zuòfàn.|My husband can cook.
+她在等她的丈夫。|Tā zài děng tā de zhàngfu.|She's waiting for her husband.
+#左
+往左走是车站。|Wǎng zuǒ zǒu shì chēzhàn.|Go left for the station.
+我的左手有点儿疼。|Wǒ de zuǒ shǒu yǒudiǎnr téng.|My left hand hurts a little.
+请看左面。|Qǐng kàn zuǒ miàn.|Please look to the left.
+#左边
+超市在银行的左边。|Chāoshì zài yínháng de zuǒbian.|The supermarket is to the left of the bank.
+左边的房间是我的。|Zuǒbian de fángjiān shì wǒ de.|The room on the left is mine.
+我坐在他左边。|Wǒ zuò zài tā zuǒbian.|I sit on his left.
+#高
+他很高。|Tā hěn gāo.|He's tall.
+你多高？|Nǐ duō gāo?|How tall are you?
+那个楼真高！|Nàge lóu zhēn gāo!|That building is really tall!
+#个子
+弟弟的个子很高。|Dìdi de gèzi hěn gāo.|My younger brother is tall.
+她个子不高。|Tā gèzi bù gāo.|She isn't tall.
+他们两个人个子一样高。|Tāmen liǎng ge rén gèzi yíyàng gāo.|The two of them are the same height.
+#坏
+我的手机坏了。|Wǒ de shǒujī huài le.|My phone is broken.
+他不是坏人。|Tā bú shì huàirén.|He isn't a bad person.
+这个苹果坏了，别吃。|Zhège píngguǒ huài le, bié chī.|This apple has gone bad, don't eat it.
+#近
+学校很近，走路五分钟。|Xuéxiào hěn jìn, zǒulù wǔ fēnzhōng.|The school is close, five minutes on foot.
+我家离车站很近。|Wǒ jiā lí chēzhàn hěn jìn.|My home is close to the station.
+哪个超市最近？|Nǎge chāoshì zuì jìn?|Which supermarket is nearest?
+#咖啡
+我每天早上喝咖啡。|Wǒ měi tiān zǎoshang hē kāfēi.|I drink coffee every morning.
+这杯咖啡是你的。|Zhè bēi kāfēi shì nǐ de.|This coffee is yours.
+我们去喝杯咖啡吧。|Wǒmen qù hē bēi kāfēi ba.|Let's go for a coffee.
+#离
+我家离公司不远。|Wǒ jiā lí gōngsī bù yuǎn.|My home isn't far from the office.
+这儿离机场有多远？|Zhèr lí jīchǎng yǒu duō yuǎn?|How far is it from here to the airport?
+酒店离车站很近。|Jiǔdiàn lí chēzhàn hěn jìn.|The hotel is close to the station.
+#门口
+我在学校门口等你。|Wǒ zài xuéxiào ménkǒu děng nǐ.|I'll wait for you at the school entrance.
+门口有很多人。|Ménkǒu yǒu hěn duō rén.|There are a lot of people at the entrance.
+他的车在饭店门口。|Tā de chē zài fàndiàn ménkǒu.|His car is at the hotel entrance.
+#那么
+你怎么那么高兴？|Nǐ zěnme nàme gāoxìng?|Why are you so happy?
+没有你说的那么难。|Méiyǒu nǐ shuō de nàme nán.|It's not as hard as you say.
+那家店的衣服那么贵！|Nà jiā diàn de yīfu nàme guì!|The clothes in that shop are so expensive!
+#男孩儿
+那个男孩儿是我弟弟。|Nàge nánháir shì wǒ dìdi.|That boy is my younger brother.
+她有一个男孩儿。|Tā yǒu yí ge nánháir.|She has a boy.
+男孩儿们在踢足球。|Nánháirmen zài tī zúqiú.|The boys are playing football.
+#旁边
+我家旁边有一个超市。|Wǒ jiā pángbiān yǒu yí ge chāoshì.|There's a supermarket next to my home.
+请坐在我旁边。|Qǐng zuò zài wǒ pángbiān.|Please sit next to me.
+旁边的房间没有人。|Pángbiān de fángjiān méiyǒu rén.|There's nobody in the room next door.
+#这样
+这个字这样写。|Zhège zì zhèyàng xiě.|This character is written like this.
+这样很好。|Zhèyàng hěn hǎo.|This way is good.
+别这样说。|Bié zhèyàng shuō.|Don't talk like that.
+#周
+我下周去北京。|Wǒ xià zhōu qù Běijīng.|I'm going to Beijing next week.
+这周我很忙。|Zhè zhōu wǒ hěn máng.|I'm busy this week.
+我们一周有五天课。|Wǒmen yì zhōu yǒu wǔ tiān kè.|We have classes five days a week.
+#走路
+我每天走路去上班。|Wǒ měi tiān zǒulù qù shàngbān.|I walk to work every day.
+走路去要多长时间？|Zǒulù qù yào duō cháng shíjiān?|How long does it take on foot?
+爷爷走路很慢。|Yéye zǒulù hěn màn.|Grandpa walks slowly.
+#帮
+你能帮我吗？|Nǐ néng bāng wǒ ma?|Can you help me?
+我帮妈妈洗衣服。|Wǒ bāng māma xǐ yīfu.|I help Mum wash the clothes.
+请帮我开一下门。|Qǐng bāng wǒ kāi yíxià mén.|Please help me open the door.
+#本子
+我买了两个新本子。|Wǒ mǎile liǎng ge xīn běnzi.|I bought two new notebooks.
+请写在本子上。|Qǐng xiě zài běnzi shang.|Please write it in your notebook.
+这是谁的本子？|Zhè shì shéi de běnzi?|Whose notebook is this?
+#笔
+我的笔在哪儿？|Wǒ de bǐ zài nǎr?|Where is my pen?
+你有没有笔？|Nǐ yǒu méiyǒu bǐ?|Do you have a pen?
+这是一大笔钱。|Zhè shì yí dà bǐ qián.|This is a large sum of money.
+#词
+这个词怎么读？|Zhège cí zěnme dú?|How do you say this word?
+我今天学了十个新词。|Wǒ jīntiān xuéle shí ge xīn cí.|I learned ten new words today.
+这个词是什么意思？|Zhège cí shì shénme yìsi?|What does this word mean?
+#错
+对不起，我错了。|Duìbuqǐ, wǒ cuò le.|Sorry, I was wrong.
+这个字写错了。|Zhège zì xiěcuò le.|This character is written wrong.
+你打错电话了。|Nǐ dǎcuò diànhuà le.|You've got the wrong number.
+#后面
+学校后面有一个商店。|Xuéxiào hòumiàn yǒu yí ge shāngdiàn.|There's a shop behind the school.
+他坐在我后面。|Tā zuò zài wǒ hòumiàn.|He sits behind me.
+车在饭馆后面。|Chē zài fànguǎn hòumiàn.|The car is behind the restaurant.
+#开学
+我们九月开学。|Wǒmen jiǔyuè kāixué.|Our school term starts in September.
+明天就要开学了。|Míngtiān jiù yào kāixué le.|School starts tomorrow.
+开学那天，他很高兴。|Kāixué nà tiān, tā hěn gāoxìng.|He was happy on the first day of term.
+#考
+你考得怎么样？|Nǐ kǎo de zěnmeyàng?|How did your exam go?
+明天考汉语。|Míngtiān kǎo Hànyǔ.|There's a Chinese test tomorrow.
+他考了九十分。|Tā kǎole jiǔshí fēn.|He got ninety marks.
+#考试
+下周有考试。|Xià zhōu yǒu kǎoshì.|There's an exam next week.
+这次考试很难。|Zhè cì kǎoshì hěn nán.|This exam was hard.
+我们几点考试？|Wǒmen jǐ diǎn kǎoshì?|What time is our exam?
+#快要
+快要下雨了。|Kuàiyào xià yǔ le.|It's about to rain.
+电影快要开始了。|Diànyǐng kuàiyào kāishǐ le.|The film is about to start.
+他快要回来了。|Tā kuàiyào huílái le.|He'll be back soon.
+#门
+请开门。|Qǐng kāi mén.|Please open the door.
+门是开着的。|Mén shì kāizhe de.|The door is open.
+今天有三门考试。|Jīntiān yǒu sān mén kǎoshì.|There are three exams today.
+#题
+这个题我不会做。|Zhège tí wǒ bú huì zuò.|I can't do this question.
+考试有五十个题。|Kǎoshì yǒu wǔshí ge tí.|The exam has fifty questions.
+第三题太难了。|Dì-sān tí tài nán le.|Question three is too hard.
+#笑
+你笑什么？|Nǐ xiào shénme?|What are you laughing at?
+她很喜欢笑。|Tā hěn xǐhuan xiào.|She likes to laugh.
+听了他的话，大家都笑了。|Tīngle tā de huà, dàjiā dōu xiào le.|Everyone laughed when they heard what he said.
+#动
+别动！|Bié dòng!|Don't move!
+我累得不想动。|Wǒ lèi de bù xiǎng dòng.|I'm so tired I don't want to move.
+别动我的电脑。|Bié dòng wǒ de diànnǎo.|Don't touch my computer.
+#进
+请进！|Qǐng jìn!|Please come in!
+他进房间了。|Tā jìn fángjiān le.|He went into the room.
+进门前请先打电话。|Jìn mén qián qǐng xiān dǎ diànhuà.|Please call before you come in.
+#经常
+我经常去那家饭馆。|Wǒ jīngcháng qù nà jiā fànguǎn.|I often go to that restaurant.
+他经常生病。|Tā jīngcháng shēngbìng.|He's often ill.
+你经常运动吗？|Nǐ jīngcháng yùndòng ma?|Do you exercise often?
+#路上
+我在路上，一会儿就到。|Wǒ zài lùshang, yíhuìr jiù dào.|I'm on my way, I'll be there soon.
+回家的路上下雨了。|Huí jiā de lùshang xià yǔ le.|It rained on the way home.
+上班路上我买了面包。|Shàngbān lùshang wǒ mǎile miànbāo.|I bought bread on the way to work.
+#慢
+请说慢一点儿。|Qǐng shuō màn yìdiǎnr.|Please speak a bit slower.
+公交车很慢。|Gōngjiāochē hěn màn.|The bus is slow.
+他吃饭吃得很慢。|Tā chīfàn chī de hěn màn.|He eats slowly.
+#身体
+奶奶的身体很好。|Nǎinai de shēntǐ hěn hǎo.|Grandma is in good health.
+你身体怎么样？|Nǐ shēntǐ zěnmeyàng?|How is your health?
+喝太多酒对身体不好。|Hē tài duō jiǔ duì shēntǐ bù hǎo.|Drinking too much alcohol is bad for your health.
+#时
+吃饭时别说话。|Chīfàn shí bié shuōhuà.|Don't talk while eating.
+上课时不能玩手机。|Shàngkè shí bù néng wán shǒujī.|You can't play on your phone in class.
+我到家时，他在睡觉。|Wǒ dào jiā shí, tā zài shuìjiào.|When I got home, he was asleep.
+#疼
+我的手很疼。|Wǒ de shǒu hěn téng.|My hand hurts a lot.
+你哪儿疼？|Nǐ nǎr téng?|Where does it hurt?
+吃了药就不疼了。|Chīle yào jiù bù téng le.|It stopped hurting after I took the medicine.
+#头
+我头疼。|Wǒ tóu téng.|I have a headache.
+他的头很大。|Tā de tóu hěn dà.|His head is big.
+别动你的头。|Bié dòng nǐ de tóu.|Don't move your head.
+#药
+你吃药了吗？|Nǐ chī yào le ma?|Have you taken your medicine?
+这个药一天吃三次。|Zhège yào yì tiān chī sān cì.|Take this medicine three times a day.
+医生给我开了一些药。|Yīshēng gěi wǒ kāile yìxiē yào.|The doctor prescribed me some medicine.
+#药店
+我去药店买药。|Wǒ qù yàodiàn mǎi yào.|I'm going to the pharmacy to buy medicine.
+医院旁边有一家药店。|Yīyuàn pángbiān yǒu yì jiā yàodiàn.|There's a pharmacy next to the hospital.
+药店几点开门？|Yàodiàn jǐ diǎn kāimén?|What time does the pharmacy open?
+#着
+门开着。|Mén kāizhe.|The door is open.
+他坐着看书。|Tā zuòzhe kàn shū.|He's sitting and reading.
+外面下着雨。|Wàimiàn xiàzhe yǔ.|It's raining outside.
+#最
+我最喜欢夏天。|Wǒ zuì xǐhuan xiàtiān.|I like summer best.
+他是我最好的朋友。|Tā shì wǒ zuì hǎo de péngyou.|He's my best friend.
+哪个最便宜？|Nǎge zuì piányi?|Which one is cheapest?
+#从小
+我从小就喜欢画画。|Wǒ cóngxiǎo jiù xǐhuan huà huà.|I've liked drawing since I was little.
+他从小在北京长大。|Tā cóngxiǎo zài Běijīng zhǎngdà.|He grew up in Beijing.
+她从小学汉语。|Tā cóngxiǎo xué Hànyǔ.|She has learned Chinese since childhood.
+#地铁
+我坐地铁上班。|Wǒ zuò dìtiě shàngbān.|I take the subway to work.
+地铁站在哪儿？|Dìtiě zhàn zài nǎr?|Where is the subway station?
+地铁比公交车快。|Dìtiě bǐ gōngjiāochē kuài.|The subway is faster than the bus.
+#好
+今天好冷啊！|Jīntiān hǎo lěng a!|It's so cold today!
+这里人好多。|Zhèlǐ rén hǎo duō.|There are so many people here.
+这个菜好好吃！|Zhège cài hǎo hǎochī!|This dish is so tasty!
+#楼
+我家在三楼。|Wǒ jiā zài sān lóu.|My home is on the third floor.
+那个楼很高。|Nàge lóu hěn gāo.|That building is tall.
+我们在楼下见。|Wǒmen zài lóuxià jiàn.|Let's meet downstairs.
+#晴
+今天是晴天。|Jīntiān shì qíngtiān.|It's a sunny day today.
+明天天气晴。|Míngtiān tiānqì qíng.|It'll be sunny tomorrow.
+天晴了，我们出去玩吧。|Tiān qíng le, wǒmen chūqù wán ba.|It's cleared up, let's go out and have fun.
+#事情
+我有一件事情要告诉你。|Wǒ yǒu yí jiàn shìqing yào gàosu nǐ.|I have something to tell you.
+今天的事情很多。|Jīntiān de shìqing hěn duō.|There's a lot to do today.
+这件事情他不知道。|Zhè jiàn shìqing tā bù zhīdào.|He doesn't know about this.
+#外面
+外面下雪了。|Wàimiàn xià xuě le.|It's snowing outside.
+孩子们在外面玩。|Háizimen zài wàimiàn wán.|The children are playing outside.
+今天我们在外面吃饭。|Jīntiān wǒmen zài wàimiàn chīfàn.|We're eating out today.
+#小时候
+小时候我住在上海。|Xiǎoshíhou wǒ zhù zài Shànghǎi.|I lived in Shanghai when I was little.
+他小时候很可爱。|Tā xiǎoshíhou hěn kě'ài.|He was cute as a child.
+你小时候喜欢吃什么？|Nǐ xiǎoshíhou xǐhuan chī shénme?|What did you like to eat as a child?
+#阴
+今天是阴天。|Jīntiān shì yīntiān.|It's a cloudy day today.
+天阴了，快要下雨了。|Tiān yīn le, kuàiyào xià yǔ le.|It's clouded over and is about to rain.
+昨天阴，今天晴。|Zuótiān yīn, jīntiān qíng.|Yesterday was cloudy, today is sunny.
+#正
+我正想给你打电话。|Wǒ zhèng xiǎng gěi nǐ dǎ diànhuà.|I was just about to call you.
+他正吃着饭呢。|Tā zhèng chīzhe fàn ne.|He's in the middle of eating.
+我到的时候，他们正看着电视。|Wǒ dào de shíhou, tāmen zhèng kànzhe diànshì.|When I arrived, they were watching TV.
+#站
+我在下一站下车。|Wǒ zài xià yí zhàn xià chē.|I'm getting off at the next stop.
+地铁站离这儿很近。|Dìtiě zhàn lí zhèr hěn jìn.|The subway station is close to here.
+他站在门口。|Tā zhàn zài ménkǒu.|He's standing at the door.
+#班
+我们班有三十个人。|Wǒmen bān yǒu sānshí ge rén.|Our class has thirty people.
+你在哪个班？|Nǐ zài nǎge bān?|Which class are you in?
+他是我们班的新同学。|Tā shì wǒmen bān de xīn tóngxué.|He's a new student in our class.
+#告诉
+请告诉我你的名字。|Qǐng gàosu wǒ nǐ de míngzi.|Please tell me your name.
+别告诉他。|Bié gàosu tā.|Don't tell him.
+妈妈告诉我她很忙。|Māma gàosu wǒ tā hěn máng.|Mum told me she was busy.
+#教
+她教我们汉语。|Tā jiāo wǒmen Hànyǔ.|She teaches us Chinese.
+你能教我做饭吗？|Nǐ néng jiāo wǒ zuòfàn ma?|Can you teach me to cook?
+爸爸教我开车。|Bàba jiāo wǒ kāichē.|Dad is teaching me to drive.
+#可能
+明天可能下雨。|Míngtiān kěnéng xià yǔ.|It may rain tomorrow.
+他可能不来了。|Tā kěnéng bù lái le.|He may not be coming.
+她可能在家。|Tā kěnéng zài jiā.|She may be at home.
+#里面
+书包里面有什么？|Shūbāo lǐmiàn yǒu shénme?|What's in the schoolbag?
+他在房间里面。|Tā zài fángjiān lǐmiàn.|He's inside the room.
+里面很热。|Lǐmiàn hěn rè.|It's hot inside.
+#那样
+别那样说。|Bié nàyàng shuō.|Don't say it like that.
+那样不好。|Nàyàng bù hǎo.|That way isn't good.
+我也想买一个那样的包。|Wǒ yě xiǎng mǎi yí ge nàyàng de bāo.|I want to buy a bag like that too.
+#上面
+手机在桌子上面。|Shǒujī zài zhuōzi shàngmiàn.|The phone is on the table.
+上面有你的名字。|Shàngmiàn yǒu nǐ de míngzi.|Your name is on it.
+猫在椅子上面睡觉。|Māo zài yǐzi shàngmiàn shuìjiào.|The cat is sleeping on the chair.
+#上网
+我晚上喜欢上网。|Wǒ wǎnshang xǐhuan shàngwǎng.|I like going online in the evening.
+这里可以上网吗？|Zhèlǐ kěyǐ shàngwǎng ma?|Can I get online here?
+他每天上网学汉语。|Tā měi tiān shàngwǎng xué Hànyǔ.|He goes online to learn Chinese every day.
+#希望
+我希望你能来。|Wǒ xīwàng nǐ néng lái.|I hope you can come.
+希望明天不下雨。|Xīwàng míngtiān bú xià yǔ.|I hope it doesn't rain tomorrow.
+他希望去中国学习。|Tā xīwàng qù Zhōngguó xuéxí.|He hopes to study in China.
+#洗手间
+洗手间在左边。|Xǐshǒujiān zài zuǒbian.|The toilet is on the left.
+我去一下洗手间。|Wǒ qù yíxià xǐshǒujiān.|I'm just going to the toilet.
+洗手间里有人。|Xǐshǒujiān li yǒu rén.|There's someone in the toilet.
+#新年
+祝大家新年快乐！|Zhù dàjiā xīnnián kuàilè!|Happy New Year, everyone!
+新年快到了。|Xīnnián kuài dào le.|New Year is nearly here.
+新年那天我们一起吃饭。|Xīnnián nà tiān wǒmen yìqǐ chīfàn.|On New Year's Day we eat together.
+#包
+我们一起包饺子吧。|Wǒmen yìqǐ bāo jiǎozi ba.|Let's make dumplings together.
+奶奶会包包子。|Nǎinai huì bāo bāozi.|Grandma can make steamed buns.
+我的包在车里。|Wǒ de bāo zài chē li.|My bag is in the car.
+#房子
+这个房子很大。|Zhège fángzi hěn dà.|This house is big.
+他们想买房子。|Tāmen xiǎng mǎi fángzi.|They want to buy a house.
+房子前面有很多花。|Fángzi qiánmiàn yǒu hěn duō huā.|There are many flowers in front of the house.
+#过年
+你回家过年吗？|Nǐ huí jiā guònián ma?|Are you going home for Chinese New Year?
+过年要吃饺子。|Guònián yào chī jiǎozi.|People eat dumplings at Chinese New Year.
+快过年了，大家都很高兴。|Kuài guònián le, dàjiā dōu hěn gāoxìng.|It's nearly Chinese New Year and everyone is happy.
+#没意思
+这个电影没意思。|Zhège diànyǐng méi yìsi.|This film is boring.
+一个人吃饭没意思。|Yí ge rén chīfàn méi yìsi.|Eating alone is boring.
+在家太没意思了，我们出去吧。|Zài jiā tài méi yìsi le, wǒmen chūqù ba.|It's too boring at home, let's go out.
+#女孩儿
+那个女孩儿在唱歌。|Nàge nǚháir zài chàng gē.|That girl is singing.
+女孩儿们很喜欢跳舞。|Nǚháirmen hěn xǐhuan tiàowǔ.|The girls love dancing.
+穿红衣服的女孩儿是我妹妹。|Chuān hóng yīfu de nǚháir shì wǒ mèimei.|The girl in red is my younger sister.
+#前面
+前面有一个车站。|Qiánmiàn yǒu yí ge chēzhàn.|There's a station ahead.
+他坐在我前面。|Tā zuò zài wǒ qiánmiàn.|He sits in front of me.
+学校前面是医院。|Xuéxiào qiánmiàn shì yīyuàn.|In front of the school is a hospital.
+#跳舞
+她跳舞跳得很好。|Tā tiàowǔ tiào de hěn hǎo.|She dances well.
+你会跳舞吗？|Nǐ huì tiàowǔ ma?|Can you dance?
+我们去跳舞吧。|Wǒmen qù tiàowǔ ba.|Let's go dancing.
+#位
+这位是王老师。|Zhè wèi shì Wáng lǎoshī.|This is Teacher Wang.
+请问，您几位？|Qǐngwèn, nín jǐ wèi?|How many people are in your party?
+那位先生是谁？|Nà wèi xiānsheng shì shéi?|Who is that gentleman?
+#小孩儿
+那个小孩儿三岁了。|Nàge xiǎoháir sān suì le.|That child is three.
+小孩儿们在外面玩。|Xiǎoháirmen zài wàimiàn wán.|The children are playing outside.
+这个小孩儿真可爱。|Zhège xiǎoháir zhēn kě'ài.|This child is really cute.
+#姓
+您贵姓？|Nín guì xìng?|May I ask your surname?
+我姓王，叫王明。|Wǒ xìng Wáng, jiào Wáng Míng.|My surname is Wang, and I'm called Wang Ming.
+老师姓什么？|Lǎoshī xìng shénme?|What is the teacher's surname?
+#眼睛
+她的眼睛很大。|Tā de yǎnjing hěn dà.|Her eyes are big.
+我的眼睛有点儿疼。|Wǒ de yǎnjing yǒudiǎnr téng.|My eyes hurt a little.
+看太多手机对眼睛不好。|Kàn tài duō shǒujī duì yǎnjing bù hǎo.|Looking at your phone too much is bad for your eyes.
+#出国
+我没出国旅游过。|Wǒ méi chūguó lǚyóuguo.|I've never travelled abroad.
+他想出国学习。|Tā xiǎng chūguó xuéxí.|He wants to study abroad.
+你什么时候出国？|Nǐ shénme shíhou chūguó?|When are you going abroad?
+#出门
+我八点出门。|Wǒ bā diǎn chūmén.|I leave home at eight.
+出门时别忘了带钱。|Chūmén shí bié wàngle dài qián.|Don't forget to bring money when you go out.
+今天太冷，我不想出门。|Jīntiān tài lěng, wǒ bù xiǎng chūmén.|It's too cold today, I don't want to go out.
+#飞
+鸟在天上飞。|Niǎo zài tiānshàng fēi.|Birds fly in the sky.
+我们明天飞北京。|Wǒmen míngtiān fēi Běijīng.|We're flying to Beijing tomorrow.
+飞机飞得很高。|Fēijī fēi de hěn gāo.|The plane flies high.
+#高中
+他在读高中。|Tā zài dú gāozhōng.|He's at high school.
+我们是高中同学。|Wǒmen shì gāozhōng tóngxué.|We were high school classmates.
+姐姐是高中老师。|Jiějie shì gāozhōng lǎoshī.|My older sister is a high school teacher.
+#好像
+他好像病了。|Tā hǎoxiàng bìng le.|He seems to be ill.
+外面好像下雨了。|Wàimiàn hǎoxiàng xià yǔ le.|It seems to be raining outside.
+我好像见过你。|Wǒ hǎoxiàng jiànguo nǐ.|I think I've met you before.
+#机场
+我们怎么去机场？|Wǒmen zěnme qù jīchǎng?|How do we get to the airport?
+机场里有很多人。|Jīchǎng li yǒu hěn duō rén.|There are a lot of people in the airport.
+他已经到机场了。|Tā yǐjīng dào jīchǎng le.|He's already at the airport.
+#机票
+机票太贵了。|Jīpiào tài guì le.|Plane tickets are too expensive.
+我在网上买机票。|Wǒ zài wǎngshang mǎi jīpiào.|I buy plane tickets online.
+你买机票了吗？|Nǐ mǎi jīpiào le ma?|Have you bought your plane ticket?
+#路
+这条路上车很多。|Zhè tiáo lù shang chē hěn duō.|There's a lot of traffic on this road.
+我不认识路。|Wǒ bú rènshi lù.|I don't know the way.
+去学校走哪条路？|Qù xuéxiào zǒu nǎ tiáo lù?|Which road goes to the school?
+#门票
+门票多少钱一张？|Ménpiào duōshao qián yì zhāng?|How much is an entrance ticket?
+学生的门票便宜一点儿。|Xuésheng de ménpiào piányi yìdiǎnr.|Student tickets are a bit cheaper.
+我们在网上买了门票。|Wǒmen zài wǎngshang mǎile ménpiào.|We bought entrance tickets online.
+#鸟
+那只鸟很漂亮。|Nà zhī niǎo hěn piàoliang.|That bird is beautiful.
+早上我听见鸟叫。|Zǎoshang wǒ tīngjiàn niǎo jiào.|I hear birds singing in the morning.
+小鸟飞走了。|Xiǎo niǎo fēizǒu le.|The little bird flew away.
+#姓名
+请在这儿写姓名。|Qǐng zài zhèr xiě xìngmíng.|Please write your full name here.
+你的姓名怎么写？|Nǐ de xìngmíng zěnme xiě?|How do you write your full name?
+票上有我的姓名。|Piào shang yǒu wǒ de xìngmíng.|My full name is on the ticket.
+#颐和园
+颐和园很漂亮。|Yíhé Yuán hěn piàoliang.|The Summer Palace is beautiful.
+我们明天去颐和园玩。|Wǒmen míngtiān qù Yíhé Yuán wán.|We're visiting the Summer Palace tomorrow.
+颐和园的门票不贵。|Yíhé Yuán de ménpiào bú guì.|Tickets to the Summer Palace aren't expensive.
+`;
+
 // HSK 1: the 300 level 1 words of the 2026 syllabus, in pinyin order. hanzi|pinyin|part of speech|English
 const HSK1_RAW = `
 爱|ài|v.|love
@@ -1158,6 +2006,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(
 
 // A sentence with its pinyin underneath. html is an optional marked-up version of the same sentence.
 const SENT=Object.fromEntries(SENT_RAW.trim().split('\n').map(r=>r.split('|')));
+// WEX[word id] = [[sentence, English], ...]; the pinyin joins SENT so sent() can show it.
+const WEX=WORD_EX.trim().split(/^#.*\n/m).slice(1).map(b=>b.trim().split('\n').map(r=>{const [z,p,e]=r.split('|');SENT[z]=SENT[z]||p;return [z,e]}));
 const sent=(t,html)=>{const p=plain(t);return `<span class="sent"><span class="hz">${html||p}</span>${SENT[p]?`<span class="spy">${esc(SENT[p])}</span>`:''}</span>`};
 
 // ---------- lesson filter ----------
@@ -1194,9 +2044,12 @@ function vLessonDetail(n){const l=LESSONS[n-1];const ws=V.filter(v=>v.ls.include
  <div class="card"><div class="num pill">Lesson ${n}</div><h2 class="hz" style="margin:8px 0 2px">${l.zh} ${spk(l.zh)}</h2><div class="mut pyt">${esc(l.py)}</div><div style="margin-top:4px"><b>${esc(l.en)}</b></div><p>${esc(l.sum)}</p>
  <b class="sm">By the end you should be able to:</b><ul>${l.can.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
  <div class="row"><button class="btn pri" id="goC">Flashcards for this lesson</button><button class="btn" id="goQ">Quiz this lesson</button></div></div>
- <div class="card"><h3 style="margin-top:0">New words (${ws.length})</h3><table><tr><th>Word</th><th class="pyt">Pinyin</th><th></th><th>Meaning</th></tr>${ws.map(v=>`<tr><td class="w">${v.w}${v.star?'<span class="star">★</span>':''}${v.mine?' <span class="pill">mine</span>':''}</td><td class="pyt">${v.py}</td><td>${spk(v.w)}</td><td><span class="mut sm">${v.pos}</span> ${esc(v.en)}</td></tr>`).join('')}</table><p class="sm mut">★ = beyond the HSK 2 syllabus (in the book but less likely on the exam).</p></div>
- <div class="card"><h3 style="margin-top:0">Grammar points</h3>${GRAMMAR[n].map(gHTML).join('')}</div>`;
+ <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">New words (${ws.length})</h3><button class="chip" id="xt"></button></div><table id="nw"><tr><th>Word</th><th class="pyt">Pinyin</th><th></th><th>Meaning</th></tr>${ws.map(v=>`<tr><td class="w">${v.w}${v.star?'<span class="star">★</span>':''}${v.mine?' <span class="pill">mine</span>':''}</td><td class="pyt">${v.py}</td><td>${spk(v.w)}</td><td><span class="mut sm">${v.pos}</span> ${esc(v.en)}</td></tr>${WEX[v.id]?`<tr class="xr"><td colspan="4">${radHTML(v.w)}${WEX[v.id].map(exHTML).join('')}</td></tr>`:''}`).join('')}</table><p class="sm mut">★ = beyond the HSK 2 syllabus (in the book but less likely on the exam).</p></div>
+ <div class="card"><h3 style="margin-top:0">Grammar points</h3>${GRAMMAR[n].map(gHTML).join('')}</div>
+ <div class="card"><h3 style="margin-top:0">Lesson quiz</h3><p class="mut sm">Finish with about 15 questions from this lesson: fill the gap, listening, words and grammar.</p><button class="btn pri" id="lz">Start the lesson quiz</button></div>`;
+ $('#lz').onclick=()=>{window.scrollTo(0,0);lessonQuiz(n)};
  $('#bk').onclick=()=>{sub=null;render()};
+ const xs=()=>{$('#nw').classList.toggle('nox',!!S.nox);$('#xt').textContent=S.nox?'Show sentences':'Hide sentences'};$('#xt').onclick=()=>{S.nox=!S.nox;save();xs()};xs();
  $('#goC').onclick=()=>{S.sel=[n];save();drawChips();tab='cards';render()};
  $('#goQ').onclick=()=>{S.sel=[n];save();drawChips();tab='quiz';render()}}
 const moreHTML=g=>g.more.length?`<div class="gmore"><b class="sm">Good to know</b><ul>${g.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul></div>`:'';
@@ -1250,9 +2103,11 @@ const ruleHTML=g=>`<p><b>The rule:</b> ${esc(g.e)}</p>${moreHTML(g)}`;
 const gramNote=g=>`<div class="gnote"><p><b class="hz">${esc(g.t)}</b><br><span class="struct">${esc(g.s)}</span></p>${ruleHTML(g)}</div>`;
 const wordHTML=v=>`<span class="hz" style="font-size:18px">${v.w}</span> <span class="pyt" style="color:var(--acc)">${v.py}</span> ${esc(v.en)}`;
 // Explain a word: what it is, the parts of its characters, example sentences, related words and the other choices.
+// Radical hints, shared by the word of the day and the lesson pages.
+const radHTML=w=>[...new Set(w)].filter(c=>charRad[c]).map(c=>{const r=RAD[charRad[c][0]];return `<div class="sm radh"><span class="hz">${c}</span> has <span class="hz" style="color:var(--acc)">${r.r}</span> <b>${esc(r.en)}</b>. <span class="mut">${esc(r.tip)}</span></div>`}).join('');
 function wordNote(v,others){const cs=[...new Set(v.w)],pos=(POS.find(p=>p[0]===v.pos)||[,''])[1];
  const parts=cs.filter(c=>charRad[c]).map(c=>{const r=RAD[charRad[c][0]];return `<li><span class="hz">${c}</span> has ${r.r} (${esc(r.en)}). ${esc(r.tip)}</li>`});
- const ex=GP.flatMap(g=>g.ex).filter(x=>x[0].split('/').some(k=>k.replace(/[。！？，、：“”]/g,'')===v.w)||v.w.length>1&&plain(x[0]).includes(v.w)).slice(0,2);
+ const ex=WEX[v.id]||GP.flatMap(g=>g.ex).filter(x=>x[0].split('/').some(k=>k.replace(/[。！？，、：“”]/g,'')===v.w)||v.w.length>1&&plain(x[0]).includes(v.w)).slice(0,2);
  const rel=V.filter(x=>x.w!==v.w&&!others.includes(x)&&x.w.length>1&&cs.some(c=>x.w.includes(c))).filter((x,i,a)=>a.findIndex(y=>y.w===x.w)===i).slice(0,4);
  const ul=(h,l)=>l.length?`<div class="gmore"><b class="sm">${h}</b><ul>${l.join('')}</ul></div>`:'';
  return `<div class="gnote"><p><b>The word:</b> ${wordHTML(v)} ${spk(v.w)}${pos?` <span class="sm mut">(${pos})</span>`:''}</p>${ul('The other choices',others.map(o=>`<li>${wordHTML(o)}</li>`))}${ul('Inside the characters',parts)}${ex.length?`<b class="sm">In a sentence</b>${ex.map(exHTML).join('')}`:''}${ul('Words that share a character',rel.map(o=>`<li>${wordHTML(o)}</li>`))}</div>`}
@@ -1293,6 +2148,22 @@ function gramQ(g,q){const opts=q[1].map((o,k)=>({o,k}));const s=shuf(opts);const
  const blank=q[0].includes('＿'),full=sent(blank?q[0].replace('＿',correct):correct,blank?q[0].replace('＿',`<u>${correct}</u>`):'');
  const why=g.why[g.q.indexOf(q)]||'';
  return{g:g.id,optPy:s.map(x=>OPT_PY[x.o]),note:`<div class="gnote">${why?`<p><b>Why:</b> ${esc(why)}</p>`:''}${ruleHTML(g)}<b class="sm">More examples</b>${g.ex.map(exHTML).join('')}</div>`,prompt:`<div class="sm mut">${esc(g.t)}</div><span class="hz" style="font-size:24px">${q[0].replace('＿','<b style="color:var(--acc)">＿＿</b>')}</span><div class="sm mut">${esc(q[2])}</div>`,opts:s.map(x=>x.o),hzOpts:1,ans:s.findIndex(x=>x.k===0),explain:`${full} <span class="sm mut">${esc(g.s)}</span>`,review:`${full}<div class="sm mut">${esc(q[2])} · L${g.l} ${esc(g.t)}</div>${why?`<div class="sm">${esc(why)}</div>`:''}`}}
+
+// ---------- daily word and end-of-lesson quizzes ----------
+// Fill the gap in one of the word's own sentences. Wrong choices are a different kind of word, so that only one fits.
+const kindOf=v=>v.pos.split(/[./]/)[0];
+function gapQ(v,x=pick(WEX[v.id],1)[0]){const pool=V.filter(o=>!o.mine&&o.pos!=='prop.'&&kindOf(o)!==kindOf(v)&&![...o.w].some(c=>x[0].includes(c)));
+ const d=distract(v,pool,'w'),all=shuf([v,...d]),full=sent(x[0],x[0].replace(v.w,`<u>${v.w}</u>`));
+ return{v,prompt:`<span class="hz" style="font-size:26px">${x[0].replace(v.w,'<b style="color:var(--acc)">＿＿</b>')}</span><div class="sm mut">${esc(x[1])}</div>`,opts:all.map(o=>o.w),optPy:all.map(o=>o.py),hzOpts:1,ans:all.indexOf(v),explain:full,note:wordNote(v,d),review:`${full}<div class="sm mut">${esc(x[1])}</div>`}}
+// Hear one of the word's sentences and pick what it means.
+function hearQ(v,x=pick(WEX[v.id],1)[0]){const d=pick(WEX.flat().filter(o=>o[1]!==x[1]),3),all=shuf([x,...d]);
+ return{v,audio:x[0],prompt:`<button class="btn" data-say="${esc(x[0])}">🔊 Play again</button><div class="sm mut" style="margin-top:6px">What does the sentence mean?</div>`,opts:all.map(o=>esc(o[1])),ans:all.indexOf(x),explain:sent(x[0]),note:wordNote(v,[]),review:`${sent(x[0])}<div class="sm mut">${esc(x[1])}</div>`}}
+// Six questions on one word, using each of its sentences once. Only the first counts towards spaced repetition, so one quiz can't mark a word as learned.
+function wordQuiz(v){const [a,b,c]=shuf(WEX[v.id]),qs=[vocabQ(v,'zh2en'),vocabQ(v,'audiozh'),gapQ(v,a),vocabQ(v,S.nopy?'en2zh':'py'),hearQ(v,b),gapQ(v,c)];qs.slice(1).forEach(q=>{q.v=null});runMC(qs,{title:"Today's word",again:()=>wordQuiz(v)})}
+// Up to fifteen questions on one lesson: gaps, listening, words and grammar.
+function lessonQuiz(n){const ws=pick(V.filter(v=>v.ls.includes(n)&&WEX[v.id]),12),kinds=[v=>gapQ(v),v=>hearQ(v),v=>vocabQ(v,'audiozh'),v=>vocabQ(v,'zh2en')];
+ const gq=GP.filter(g=>g.l===n).flatMap(g=>g.q.map(q=>gramQ(g,q)));
+ runMC(shuf([...ws.map((v,i)=>kinds[i%4](v)),...pick(gq,3)]),{title:`Lesson ${n} quiz`,again:()=>lessonQuiz(n)})}
 
 // ---------- Vocab quiz ----------
 function vQuiz(){if(need())return;
@@ -1411,7 +2282,7 @@ const QUESTS=[
  {k:'match',n:2,t:'Clear 2 Match Pairs boards'},{k:'radicalOK',n:10,t:'Spot 10 radicals'},{k:'exam',n:1,t:'Finish a mock exam'}];
 function quests(){const d=dayRec();if(!d.q){const seed=today().split('-').join('')*1;const pool=QUESTS.slice();const out=[];let s=seed;while(out.length<3){s=(s*9301+49297)%233280;const i=s%pool.length;out.push(pool.splice(i,1)[0])}d.q=out.map(q=>({...q,done:false}));save()}return d.q}
 function checkQuests(){const d=dayRec();quests().forEach(q=>{if(!q.done&&(d.c[q.k]||0)>=q.n){q.done=true;sfx.quest();toast(`<b>Quest complete!</b> ${q.t}`,'big');addXP(40)}});
- if(!d.chest&&d.q.every(q=>q.done)){d.chest=1;confetti(160);toast('<b>🎁 All quests done!</b> +100 XP bonus','big');addXP(100)}save();if(tab==='today')vToday()}
+ if(!d.chest&&d.q.every(q=>q.done)){d.chest=1;confetti(160);toast('<b>🎁 All quests done!</b> +100 XP bonus','big');addXP(100)}save();if(tab==='today'&&$('#wq'))vToday()} // not while today's word quiz is open
 
 // ---- badges ----
 const BADGES=[
@@ -1451,10 +2322,12 @@ function vToday(){const d=dayRec(),q=quests(),wod=V[(today().split('-').join('')
  const nextL=LESSONS.find(x=>stars(x.n)<3)||LESSONS[14];
  $('#view').innerHTML=`<div class="hero card"><div><div class="sm mut">${title(l)} · Level ${l}</div><div class="stat">${st} day streak 🔥</div><div class="mut">${d.xp>=S.goal?'Goal done today. Every extra answer still counts!':st&&!d.xp?"Don't break your streak, do a few questions today!":`${S.goal-d.xp} XP to today's goal`}</div>
  <div class="bar big"><i style="width:${Math.min(100,100*d.xp/S.goal)}%"></i></div><div class="row" style="margin-top:10px"><button class="btn pri" id="cont">▶ Continue: Lesson ${nextL.n}</button><label class="sm mut">Daily goal <select id="goal">${[50,100,150,250,400].map(x=>`<option ${x===S.goal?'selected':''}>${x}</option>`).join('')}</select> XP</label></div></div>
- <div class="wod"><div class="sm mut">Word of the day</div><div class="hz" style="font-size:52px;line-height:1.1">${wod.w}</div><div style="color:var(--acc)"><span class="pyt">${wod.py}</span> ${spk(wod.w)}</div><div class="sm">${esc(wod.en)}</div></div></div>
+ <div class="wod"><div class="sm mut">Word of the day</div><div class="hz" style="font-size:52px;line-height:1.1">${wod.w}</div><div style="color:var(--acc)"><span class="pyt">${wod.py}</span> ${spk(wod.w)}</div><div class="sm">${esc(wod.en)}</div></div>
+ <div class="wodx">${radHTML(wod.w)?`<b class="sm">Radicals inside</b>${radHTML(wod.w)}<div style="height:10px"></div>`:''}<b class="sm">Today's word in sentences</b><div class="exg">${WEX[wod.id].map(exHTML).join('')}</div><div class="row" style="margin-top:14px"><button class="btn pri" id="wq">Quiz me on today's word</button><span class="sm mut">6 quick questions</span></div></div></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Today's quests</h3><span class="sm mut">${d.chest?'🎁 Bonus claimed':'Finish all 3 for a 🎁 +100 XP bonus'}</span></div>
  ${q.map(x=>{const c=Math.min(x.n,d.c[x.k]||0);return `<div class="quest ${x.done?'done':''}"><span>${x.done?'✅':'⬜'} ${x.t}</span><span class="sm mut">${c}/${x.n} · +40 XP</span><div class="bar"><i style="width:${100*c/x.n}%"></i></div></div>`}).join('')}</div>
  <div class="card"><h3 style="margin-top:0">Lesson path</h3><div class="path">${LESSONS.map(x=>{const s=stars(x.n);return `<button class="node s${s}" data-n="${x.n}" title="${esc(x.en)}"><b>${x.n}</b><span>${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`}).join('')}</div><p class="sm mut">Stars: ★ 30% of a lesson's words learned, ★★ 70%, ★★★ all of them. Tap a lesson to drill it.</p></div>`;
+ $('#wq').onclick=()=>{window.scrollTo(0,0);wordQuiz(wod)};
  $('#cont').onclick=()=>{S.sel=[nextL.n];save();drawChips();tab='cards';render()};
  $('#goal').onchange=e=>{S.goal=+e.target.value;save();hud();vToday()};
  document.querySelectorAll('.node').forEach(b=>b.onclick=()=>{tab='lessons';sub=+b.dataset.n;render()})}
