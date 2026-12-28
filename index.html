@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HSK 2 Exam Trainer · New HSK Course 2</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HSK 2">
 <style>
 :root{--bg:#faf7f2;--card:#fff;--ink:#1f1d1a;--mut:#6f6a62;--line:#e6dfd4;--acc:#d9531e;--acc2:#fbe6db;--ok:#2f8a4c;--okb:#e2f3e7;--bad:#c23b2f;--badb:#f9e1de;--hz:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
 @media (prefers-color-scheme:dark){:root{--bg:#17150f;--card:#221f19;--ink:#f1ece4;--mut:#a59e92;--line:#3a352c;--acc:#f07a44;--acc2:#3b2518;--ok:#5cc07c;--okb:#1d3424;--bad:#ef7468;--badb:#3e1f1b}}
@@ -130,6 +131,9 @@ body.nopy rt:not(.show *),body.nopy rp:not(.show *){display:none!important} /* p
 .chip.rec{background:var(--bad);border-color:var(--bad);color:#fff}
 .chip.warn{border-color:var(--bad);color:var(--bad)}
 .dl{flex:none;text-decoration:none;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.rnote{flex-basis:100%;margin:6px 0 0;padding:8px 12px;border-radius:10px;background:var(--badb);font-size:13px}.rnote a,#inst a{color:var(--acc);font-weight:600}
+.srow>.row{flex-wrap:wrap}
+#inst{max-width:420px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px}#inst::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:700px){.dl{padding:3px 7px}.dl span{display:none}}
 </style>
 </head>
@@ -139,7 +143,7 @@ body.nopy rt:not(.show *),body.nopy rp:not(.show *){display:none!important} /* p
   <select id="rate" title="Voice speed"><option value="0.6">🐢</option><option value="0.8" selected>🔊</option><option value="1">🐇</option></select><button class="chip" id="pyb" aria-label="Show pinyin">拼</button><button class="spk" id="gear" title="Settings: pinyin, your own words and sounds" aria-label="Settings">⚙️</button><a class="dl hide" id="dl" href="index.html" download="hsk2-trainer.html" title="Download the whole trainer as one file to use offline" aria-label="Download for offline use">⬇<span> Download</span></a></div>
  <nav id="nav"></nav>
 </header>
-<div id="toasts"></div><main>
+<div id="toasts"></div><dialog id="inst" aria-labelledby="instH"></dialog><main>
  <div class="card" id="filterCard"><div class="row" style="justify-content:space-between"><b class="sm">Lessons to study</b><span class="row"><button class="chip" id="selAll">All</button><button class="chip" id="selNone">None</button></span></div>
   <div class="chips" id="lessonChips" style="margin-top:8px"></div></div>
  <section id="view"></section>
@@ -2384,27 +2388,37 @@ let dbP=null;
 const db=()=>dbP||(dbP=new Promise((ok,no)=>{const r=indexedDB.open('hsk2course_trainer_audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
 async function dbDo(mode,fn){const d=await db();return new Promise((ok,no)=>{const t=d.transaction('a',mode),q=fn(t.objectStore('a'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
 function sndSet(key,rec){if(SND[key])URL.revokeObjectURL(SND[key].url);if(rec)SND[key]={url:URL.createObjectURL(rec.blob),name:rec.name,rec};else delete SND[key]}
-async function sndSave(key,blob,name){const r={blob,name};try{await dbDo('readwrite',s=>s.put(r,key));sndSet(key,r);toast('Sound saved')}catch(e){toast('Could not save that sound in this browser.','bad')}drawSnd()}
+async function sndSave(key,blob,name){const r={blob,name};try{await dbDo('readwrite',s=>s.put(r,key));sndSet(key,r);toast('Sound saved')}catch(e){recNote(key,'This copy is not allowed to save sounds here. '+ONLINE)}drawSnd()}
 async function sndDel(key){try{await dbDo('readwrite',s=>s.delete(key));sndSet(key,null)}catch(e){toast('Could not remove that sound.','bad')}drawSnd()}
 async function sndMove(from,to){const r=SND[from]&&SND[from].rec;if(!r||SND[to])return;try{await dbDo('readwrite',s=>{s.put(r,to);return s.delete(from)});sndSet(to,r);sndSet(from,null)}catch(e){toast('The recording could not be moved to the new spelling.','bad')}drawSnd()}
 async function sndLoad(){try{const ks=await dbDo('readonly',s=>s.getAllKeys()),rs=await dbDo('readonly',s=>s.getAll());ks.forEach((k,i)=>sndSet(k,rs[i]));drawSnd()}catch(e){}}
 
 // ---- record / upload ----
-const REC_MAX=10000;let rec=null,upKey='';
+const REC_MAX=10000;let rec=null,upKey='',recErr=null;
+// Phones open a downloaded file as a restricted page: no microphone and no saving. The online page, or the app installed from it, has both.
+const SITE='https://gjoel.github.io/hsk2-trainer/',isWeb=location.protocol.startsWith('http');
+const ONLINE=`Use the <a href="${SITE}" target="_blank" rel="noopener">online trainer</a> instead. On a phone, tap Install there and it works offline too, with recording.`;
+function recNote(key,html){recErr={key,html};drawSnd()}
+function micHelp(e){const m=e.message||'';
+ if(e.name==='NotFoundError')return 'No microphone was found. Plug one in, or upload a sound file instead.';
+ if(e.name==='NotReadableError')return 'The microphone is being used by another program. Close that program and try again.';
+ if(/system/i.test(m))return "Your computer or phone is blocking the microphone for this browser. Turn it on in the device's privacy settings, then try again.";
+ return 'The microphone is blocked for this page. Click the icon at the left of the address bar, allow the microphone, then press Record again.'+(isWeb?'':' If that does not work: '+ONLINE)}
 function stopRec(cancel){const r=rec;if(!r)return;if(cancel)r.cancel=true;if(r.mr){if(r.mr.state!=='inactive')r.mr.stop()}else rec=null}
 async function record(key){
  if(rec){const same=rec.key===key;stopRec();if(same){drawSnd();return}}
- if(!navigator.mediaDevices||!window.MediaRecorder){toast('Recording is not available in this browser. Upload a file instead.','bad');return}
+ recErr=null;
+ if(!navigator.mediaDevices||!window.MediaRecorder){recNote(key,isWeb&&isSecureContext?'This browser cannot record. Open this page in Chrome, Edge, Firefox or Safari.':'This downloaded copy cannot use the microphone here. '+ONLINE);return}
  const r=rec={key};drawSnd();
  const free=()=>r.stream&&r.stream.getTracks().forEach(t=>t.stop());
  try{r.stream=await navigator.mediaDevices.getUserMedia({audio:true});
   if(rec!==r){free();return}
   const ch=[],mr=new MediaRecorder(r.stream);
   mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
-  mr.onstop=()=>{free();clearTimeout(r.t);if(rec===r)rec=null;if(!r.cancel&&ch.length)sndSave(key,new Blob(ch,{type:mr.mimeType}),'Your recording');else drawSnd()};
+  mr.onstop=()=>{free();clearTimeout(r.t);if(rec===r)rec=null;if(!r.cancel&&ch.length)sndSave(key,new Blob(ch,{type:mr.mimeType}),'Your recording');else if(!r.cancel)recNote(key,'Nothing was recorded. Press Record, speak, then press Stop and save.');else drawSnd()};
   mr.start();r.mr=mr;r.t=setTimeout(()=>{if(rec===r)stopRec()},REC_MAX);drawSnd()
- }catch(e){free();if(rec===r)rec=null;toast(e.name==='NotFoundError'?'No microphone found.':'The microphone is blocked. Allow it for this page, or upload a file instead.','bad');drawSnd()}}
-async function upload(f,key){if(!f)return;if(f.size>5*1024*1024){toast('That file is over 5 MB. Use a shorter clip.','bad');return}
+ }catch(e){free();if(rec===r)rec=null;recNote(key,micHelp(e))}}
+async function upload(f,key){if(!f)return;recErr=null;if(f.size>5*1024*1024){toast('That file is over 5 MB. Use a shorter clip.','bad');return}
  const url=URL.createObjectURL(f);const ok=await new Promise(res=>{const a=new Audio();a.onloadedmetadata=()=>res(true);a.onerror=()=>res(false);a.src=url});URL.revokeObjectURL(url);
  if(!ok){toast('This browser cannot play that file. Try an MP3, M4A or WAV.','bad');return}await sndSave(key,f,f.name)}
 
@@ -2437,7 +2451,7 @@ function editWord(id){const c=S.words.find(x=>x.id===id);if(!c)return;editId=id;
 // ---- page ----
 const FXN=[['ok','Right answer'],['bad','Wrong answer'],['lvl','Level up'],['badge','New badge'],['quest','Quest complete']];
 function sndCtl(key){const s=SND[key],r=rec&&rec.key===key,k=`data-key="${esc(key)}"`;
- return `<span class="row"><button class="chip" data-act="play" ${k}>▶ Play</button><button class="chip ${r?'rec':''}" data-act="rec" ${k}>${r?(rec.mr?'■ Stop and save':'Starting…'):'● Record'}</button><button class="chip" data-act="up" ${k}>Upload</button>${s?`<button class="chip" data-act="rm" ${k}>Remove sound</button>`:''}</span>`}
+ return `<span class="row"><button class="chip" data-act="play" ${k}>▶ Play</button><button class="chip ${r?'rec':''}" data-act="rec" ${k}>${r?(rec.mr?'■ Stop and save':'Starting…'):'● Record'}</button><button class="chip" data-act="up" ${k}>Upload</button>${s?`<button class="chip" data-act="rm" ${k}>Remove sound</button>`:''}${recErr&&recErr.key===key?`<p class="rnote" role="alert">${recErr.html}</p>`:''}</span>`}
 const sndTag=key=>SND[key]?`<span class="pill">${esc(SND[key].name)}</span>`:'';
 function vSettings(){editId=null;
  $('#view').innerHTML=`<div class="card"><h3 style="margin-top:0">Pinyin</h3><label><input type="checkbox" id="pyc"> Show pinyin</label><p class="mut sm" style="margin-bottom:0">Turn this off to practise reading characters only. The pinyin still appears once you have answered a question or flipped a card. Mixed quizzes and the mock exam then skip pinyin questions. The 拼 button at the top does the same thing from any page.</p></div>
@@ -2472,8 +2486,19 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
  else if(a==='rm')sndDel(k);
  else if(a==='del')delWord(b.dataset.id)});
 
-// The download button is only for the online page; a downloaded copy is already the whole trainer.
-if(location.protocol.startsWith('http'))$('#dl').classList.remove('hide');
+// ---- download / install (online page only; a downloaded copy is already the whole trainer) ----
+let askInstall=null;
+const phone=matchMedia('(pointer:coarse)').matches,installed=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+if(isWeb){
+ const link=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)};
+ link('manifest','manifest.webmanifest');link('apple-touch-icon','icon-192.png');link('icon','icon-192.png');
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ addEventListener('beforeinstallprompt',e=>{if(phone){e.preventDefault();askInstall=e}});
+ const d=$('#dl');if(!installed)d.classList.remove('hide');
+ if(phone){d.innerHTML='⬇ Install';d.title='Install on this phone to use offline';d.setAttribute('aria-label',d.title);
+  d.onclick=e=>{e.preventDefault();if(askInstall){askInstall.prompt();askInstall=null;return}
+   const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+   $('#inst').innerHTML=`<h3 id="instH" style="margin-top:0">Keep the trainer on this ${ios?'iPhone or iPad':'phone'}</h3><p>${ios?'Tap the Share button, then <b>Add to Home Screen</b>.':'Open the browser menu (⋮), then tap <b>Install app</b> or <b>Add to Home screen</b>.'}</p><p>Open it from the new icon. It works offline and you can record your own voice.</p>${ios?'<p class="mut sm">Do this before you record. The new icon starts with its own progress and sounds.</p>':''}<p class="sm"><a href="index.html" download="hsk2-trainer.html">Download the file instead</a> <span class="mut">(for a computer; recording does not work from the file on most phones)</span></p><form method="dialog"><button class="btn pri">Close</button></form>`;$('#inst').showModal()}}}
 drawChips();hud();drawPy();render();sndLoad();
 </script>
 </body>
